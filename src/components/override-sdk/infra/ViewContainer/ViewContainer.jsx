@@ -14,9 +14,8 @@ import { isHICBCJourney } from '../../../helpers/utils';
 // is totally at your own risk.
 //
 // eslint-disable-next-line sonarjs/cognitive-complexity
-export default function ViewContainer(props) {
+export default function ViewContainer({ getPConnect = null, name = '', mode = 'single', limit = 16, loadingInfo = false, routingInfo = null }) {
   // const { getPConnect, children, routingInfo, name } = props;
-  const { getPConnect, name, mode, limit, loadingInfo, routingInfo } = props;
   const { displayOnlyFA } = useContext(StoreContext);
   const { CONTAINER_TYPE, APP } = PCore.getConstants();
   const pConn = getPConnect();
@@ -46,9 +45,10 @@ export default function ViewContainer(props) {
     };
   }
 
+  const lang = window.sessionStorage.getItem('rsdk_locale')?.substring(0, 2) || 'en';
   useEffect(() => {
     setPageTitle();
-  }, []);
+  }, [lang]);
 
   // determine if or not loadingInfo prop changed on next re-render
   // function getDerivedStateFromProps(nextProps, prevState) {
@@ -136,8 +136,7 @@ export default function ViewContainer(props) {
           hasForm: viewName === CREATE_DETAILS_VIEW_NAME
         };
         const configObject = PCore.createPConnect(config);
-        const caseStatus =
-          PCore.getStore().getState().data[routingInfo.accessedOrder[0]].caseInfo.status;
+        const caseStatus = PCore.getStore().getState().data[routingInfo.accessedOrder[0]].caseInfo.status;
         // Add in displayOnlyFA if prop is on ViewContainer
         if (displayOnlyFA) {
           configObject.displayOnlyFA = true;
@@ -153,9 +152,7 @@ export default function ViewContainer(props) {
                 onClick={e => {
                   e.preventDefault();
                   PCore.getContainerUtils().closeContainerItem(
-                    PCore.getContainerUtils().getActiveContainerItemName(
-                      `${pConn.getContextName()}/${pConn.getContainerName()}`
-                    )
+                    PCore.getContainerUtils().getActiveContainerItemName(`${pConn.getContextName()}/${pConn.getContainerName()}`)
                   );
                 }}
                 key='closePreview'
@@ -164,8 +161,7 @@ export default function ViewContainer(props) {
             )}
             {componentVisible && root}
           </>,
-          loadingInfo &&
-            createElement(Box, { textAlign: 'center' }, createElement(CircularProgress, null))
+          loadingInfo && createElement(Box, { textAlign: 'center' }, createElement(CircularProgress, null))
         );
       }
     }
@@ -174,18 +170,9 @@ export default function ViewContainer(props) {
   return createElement(
     Fragment,
     { key: theBuildName },
-    loadingInfo &&
-      createElement(Box, { textAlign: 'center' }, createElement(CircularProgress, null))
+    loadingInfo && createElement(Box, { textAlign: 'center' }, createElement(CircularProgress, null))
   );
 }
-ViewContainer.defaultProps = {
-  getPConnect: null,
-  name: '',
-  loadingInfo: false,
-  routingInfo: null,
-  mode: 'single',
-  limit: 16
-};
 ViewContainer.propTypes = {
   getPConnect: PropTypes.func,
   name: PropTypes.string,

@@ -1,38 +1,55 @@
-import React, { FunctionComponent, useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import LandingPage from './LandingPage';
-import ClaimPage from './ClaimPage';
 import setPageTitle, { registerServiceName } from '../../components/helpers/setPageTitleHelpers';
 import { getSdkConfig, sdkIsLoggedIn } from '@pega/auth/lib/sdk-auth-manager';
-import AppHeader from '../../components/AppComponents/AppHeader';
-import AppFooter from '../../components/AppComponents/AppFooter';
+import PageLayout from '../../components/AppComponents/PageLayout';
 import AppContext from './reuseables/AppContext';
 import { useNavigate } from 'react-router-dom';
 import { useStartMashup } from '../EducationStart/reuseables/PegaSetup';
 import { loginIfNecessary } from '@pega/auth/lib/sdk-auth-manager';
 import useTimeoutTimer from '../../components/helpers/hooks/useTimeoutTimer';
+import SummaryPage from '../../components/AppComponents/SummaryPage';
 import {
   initTimeout,
-  settingTimerConfig,
-  staySignedIn
+  settingTimerConfig
 } from '../../components/AppComponents/TimeoutPopup/timeOutUtils';
 import { triggerLogout } from '../../components/helpers/utils';
 import useHMRCExternalLinks from '../../components/helpers/hooks/HMRCExternalLinks';
 import TimeoutPopup from '../../components/AppComponents/TimeoutPopup';
-import LanguageToggle from '../../components/AppComponents/LanguageToggle';
 import ShutterServicePageWrapper from '../../components/AppComponents/ShutterService/ShutteredServiceWrapper';
+import LoadingWrapper from '../../components/AppComponents/LoadingSpinner/LoadingWrapper';
 
-const HighIncomeCase: FunctionComponent<any> = () => {
+interface SubmissionSummaryResponse {
+  data: {
+    data: {
+      caseInfo: {
+        content: {
+          ScreenContent: {
+            LocalisedContent: {
+              Language: string;
+              Content?: any;
+              Title?: any;
+              Banner?: any;
+              [key: string]: any;
+            }[];
+          };
+        };
+      };
+    };
+  };
+}
+
+
+function HighIncomeCase(): JSX.Element {
   const [showLandingPage, setShowLandingPage] = useState<boolean>(true);
-  const [shuttered, setShuttered] = useState(null);
-  const [showLanguageToggle, setShowLanguageToggle] = useState(false);
   const [currentDisplay, setCurrentDisplay] = useState<
-    'pegapage' | 'resolutionpage' | 'servicenotavailable' | 'shutterpage' | 'loading'
+    'pegapage' | 'resolutionpage' | 'servicenotavailable' | 'shutterpage'
   >('pegapage');
   const [pCoreReady, setPCoreReady] = useState(false);
-  const [showSignoutModal, setShowSignoutModal] = useState(false);
   const [showTimeoutModal, setShowTimeoutModal] = useState(false);
-
+  const [pageContentReady, setPageContentReady] = useState(false);
+  const summaryDataRef = useRef<any[]>([]);
   // Holds relevant summary page content (specific language)
   const [summaryPageContent, setSummaryPageContent] = useState<any>({
     content: null,
@@ -42,8 +59,8 @@ const HighIncomeCase: FunctionComponent<any> = () => {
 
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { hmrcURL } = useHMRCExternalLinks();
-  registerServiceName(t('HICBC_APP_NAME'));
+  useHMRCExternalLinks();
+  registerServiceName('HICBC_APP_NAME');
 
   function doRedirectDone() {
     navigate('/hicbc/opt-in');
@@ -61,126 +78,114 @@ const HighIncomeCase: FunctionComponent<any> = () => {
     caseId,
     renderRootComponent,
     rootProps,
-    assignmentPConnect
+    shutterServicePage
   } = useStartMashup(doRedirectDone, {
     appBacklinkProps: {}
   });
 
   const startClaim = () => {
+    setShowLandingPage(false);
     setShowPega(true);
-    PCore.getMashupApi().createCase('HMRC-ChB-Work-HICBCPreference', PCore.getConstants().APP.APP);
-  };
-  const landingPageProceedHandler = () => {
-    if (assignmentPConnect) {
-      localStorage.setItem('showLandingPage', 'false');
-      setShowLandingPage(false);
-      startClaim();
-    }
-  };
 
-  useEffect(() => {
-    getSdkConfig().then(config => {
-      setShowLanguageToggle(config?.hicbcOptinConfig?.showLanguageToggle);
-
-      if (config.hicbcOptinConfig?.shutterService) {
-        setShuttered(config.hicbcOptinConfig.shutterService);
-      } else {
-        setShuttered(false);
-      }
-    });
-  }, []);
+    const startingFields = {
+      NotificationLanguage: sessionStorage.getItem('rsdk_locale')?.slice(0, 2) || 'en'
+    };
+    const options = {
+      startingFields,
+      pageName: '',
+      channelName: ''
+    };
+    PCore.getMashupApi().createCase(
+      'HMRC-ChB-Work-HICBCPreference',
+      PCore.getConstants().APP.APP,
+      options
+    );
+  };
 
   useEffect(() => {
     if (showPega) {
       setCurrentDisplay('pegapage');
-    } else if (showResolutionPage) {
-      setCurrentDisplay('resolutionpage');
-      getSdkConfig().then(config => {
-        PCore.getRestClient()
-          .invokeCustomRestApi(
-            `${config.serverConfig.infinityRestServerUrl}/api/application/v2/cases/${caseId}?pageName=SubmissionSummary`,
-            {
-              method: 'GET',
-              body: '',
-              headers: '',
-              withoutDefaultHeaders: false
-            },
-            ''
-          )
-          .then(response => {
-            PCore.getPubSubUtils().unsubscribe(
-              'languageToggleTriggered',
-              'summarypageLanguageChange'
-            );
-            const summaryData: any[] =
-              response.data.data.caseInfo.content.ScreenContent.LocalisedContent;
-            /* const summaryData={
-                  en:{content:'English content', title: 'English Title', banner:null},
-                  cy:{content:'Welsh content', banner: 'Welsh Banner', title:null},
-                } */
-            // setSummaryPageData(summaryData);
-            const currentLang =
-              sessionStorage.getItem('rsdk_locale')?.slice(0, 2).toUpperCase() || 'EN';
-
-            setSummaryPageContent(summaryData.find(data => data.Language === currentLang));
-
-            PCore.getPubSubUtils().subscribe(
-              'languageToggleTriggered',
-              ({ language }) => {
-                setSummaryPageContent(
-                  summaryData.find(data => data.Language === language.toUpperCase())
-                );
-              },
-              'summarypageLanguageChange'
-            );
-          });
-      });
     } else {
-      setCurrentDisplay('loading');
-    }
-    if (!showPega) {
       setPageTitle();
     }
-  }, [showResolutionPage, showPega, pCoreReady]);
+    if (!showResolutionPage) {
+      return;
+    }
+
+    setCurrentDisplay('resolutionpage');
+    getSdkConfig().then(config => {
+      PCore.getRestClient()
+        .invokeCustomRestApi(
+          `${config.serverConfig.infinityRestServerUrl}/api/application/v2/cases/${caseId}?pageName=SubmissionSummary`,
+          {
+            method: 'GET',
+            body: {},
+            headers: {},
+            withoutDefaultHeaders: false
+          },
+          ''
+        )
+
+        .then(response => {
+          const typedResponse = response as SubmissionSummaryResponse;
+          const summaryData =
+            typedResponse.data.data.caseInfo.content.ScreenContent.LocalisedContent;
+          summaryDataRef.current = summaryData;
+          const currentLang = sessionStorage.getItem('rsdk_locale')?.slice(0, 2).toUpperCase() || 'EN';
+          setSummaryPageContent(summaryData.find(data => data.Language === currentLang));
+          PCore.getPubSubUtils().subscribe(
+            'languageToggleTriggered',
+            ({ language }) => {
+              setSummaryPageContent(summaryData.find(data => data.Language === language.toUpperCase()));
+            },
+            'summarypageLanguageChange'
+          );
+
+        }).catch(() => false);
+      return () => {
+        PCore.getPubSubUtils().unsubscribe('languageToggleTriggered', 'summarypageLanguageChange');
+      };
+    });
+
+  }, [showResolutionPage, showPega]);
+
+  useEffect(() => {
+    setPageContentReady(pCoreReady);
+  }, [pCoreReady]);
 
   /* ***
    * Application specific PCore subscriptions
    *
    * TODO Can this be made into a tidy helper? including its own clean up? A custom hook perhaps
    */
-
   useEffect(() => {
-    document.addEventListener('SdkConstellationReady', () => {
+    const subscribeToCloseContainer = () => {
       PCore.onPCoreReady(() => {
-        if (!pCoreReady) {
-          setPCoreReady(true);
-          PCore.getPubSubUtils().subscribe(
-            PCore.getConstants().PUB_SUB_EVENTS.CONTAINER_EVENTS.CLOSE_CONTAINER_ITEM,
-            () => {
-              // console.log("SUBEVENT!!! showStartPageOnCloseContainerItem")
-              setShowPega(false);
-            },
-            'showStartPageOnCloseContainerItem'
-          );
-        }
+        setPCoreReady(true);
+        PCore.getPubSubUtils().subscribe(
+          PCore.getConstants().PUB_SUB_EVENTS.CONTAINER_EVENTS.CLOSE_CONTAINER_ITEM,
+          () => {
+            setShowPega(false);
+          },
+          'showStartPageOnCloseContainerItem'
+        );
       });
       settingTimerConfig();
-    });
+    };
+
+    document.addEventListener('SdkConstellationReady', subscribeToCloseContainer);
 
     return () => {
       PCore.getPubSubUtils().unsubscribe(
         PCore.getConstants().PUB_SUB_EVENTS.CONTAINER_EVENTS.CLOSE_CONTAINER_ITEM,
         'showStartPageOnCloseContainerItem'
       );
+      document.removeEventListener('SdkConstellationReady', subscribeToCloseContainer);
     };
   }, []);
 
   function handleSignout() {
-    if (currentDisplay === 'pegapage') {
-      setShowSignoutModal(true);
-    } else {
-      triggerLogout();
-    }
+    triggerLogout(false);
   }
 
   // Function to force re-render the pega Root component
@@ -203,62 +208,58 @@ const HighIncomeCase: FunctionComponent<any> = () => {
 
   useTimeoutTimer(setShowTimeoutModal);
 
-  const handleStaySignIn = e => {
-    e.preventDefault();
-    setShowSignoutModal(false);
-    // Extends manual signout popup 'stay signed in' to reset the automatic timeout timer also
-    staySignedIn(setShowTimeoutModal, 'D_ClaimantSubmittedChBCases', null, null);
-  };
-
   return (
-    sdkIsLoggedIn() && (
-      <>
-        <AppHeader
-          handleSignout={handleSignout}
-          appname={t('HICBC_APP_NAME')}
-          serviceLink='hicbc/opt-in'
-          betafeedbackurl={`${hmrcURL}contact/beta-feedback?service=463&referrerUrl=${window.location}`}
-        />
-        <ShutterServicePageWrapper serviceIsShuttered={shuttered}>
-          <>
-            <TimeoutPopup
-              show={showTimeoutModal}
-              staySignedinHandler={() => {
-                setShowTimeoutModal(false);
-                initTimeout(setShowTimeoutModal, false, true, false);
-                // Using operator details call as 'app agnostic' session keep-alive
-                PCore.getUserApi().getOperatorDetails(
-                  PCore.getEnvironmentInfo().getOperatorIdentifier()
-                );
-              }}
-              signoutHandler={triggerLogout}
-              isAuthorised
-            />
-            <AppContext.Provider value={{ appBacklinkProps: {}, showLanguageToggle }}>
-              <div className='govuk-width-container'>
-                {showLanguageToggle && <LanguageToggle />}
-                <div id='pega-part-of-page'>
-                  <div id='pega-root'></div>
-                </div>
-                {showLandingPage ? (
-                  <LandingPage onProceedHandler={() => landingPageProceedHandler()} />
-                ) : (
-                  <ClaimPage
-                    showSignoutModal={showSignoutModal}
-                    setShowSignoutModal={setShowSignoutModal}
-                    currentDisplay={currentDisplay}
-                    summaryPageContent={summaryPageContent}
-                    handleStaySignIn={handleStaySignIn}
-                    showTimeoutModal={showTimeoutModal}
-                  />
-                )}
-              </div>
-            </AppContext.Provider>
-          </>
-        </ShutterServicePageWrapper>
-        <AppFooter />
-      </>
-    )
+    <>
+      <PageLayout
+        handleSignout={handleSignout}
+        appname={t('HICBC_APP_NAME')}
+        serviceLink='hicbc/opt-in'
+      >
+        {sdkIsLoggedIn() && (
+          <ShutterServicePageWrapper serviceIsShuttered={shutterServicePage}>
+            <>
+              <TimeoutPopup
+                show={showTimeoutModal}
+                staySignedinHandler={() => {
+                  setShowTimeoutModal(false);
+                  initTimeout(setShowTimeoutModal, false, true, false);
+                  // Using operator details call as 'app agnostic' session keep-alive
+                  PCore.getUserApi().getOperatorDetails(
+                    PCore.getEnvironmentInfo().getOperatorIdentifier()
+                  );
+                }}
+                signoutHandler={triggerLogout}
+                isAuthorised
+              />
+              <AppContext.Provider value={{ appBacklinkProps: {} }}>
+                <LoadingWrapper
+                  pageIsLoading={!pageContentReady}
+                  spinnerProps={{ bottomText: t('LOADING'), size: '30px', label: t('LOADING') }}
+                >
+                  <>
+                    <div id='pega-part-of-page'>
+                      <div id='pega-root'></div>
+                    </div>
+                    {showLandingPage ? (
+                      <LandingPage onProceedHandler={startClaim} />
+                    ) : (
+                      currentDisplay === 'resolutionpage' && (
+                        <SummaryPage
+                          summaryContent={summaryPageContent.Content}
+                          summaryTitle={summaryPageContent.Title}
+                          summaryBanner={summaryPageContent.Banner}
+                          backlinkProps={{}}
+                        />
+                      )
+                    )}
+                  </>
+                </LoadingWrapper>
+              </AppContext.Provider>
+            </>
+          </ShutterServicePageWrapper>
+        )}
+      </PageLayout>
+    </>
   );
-};
+}
 export default HighIncomeCase;

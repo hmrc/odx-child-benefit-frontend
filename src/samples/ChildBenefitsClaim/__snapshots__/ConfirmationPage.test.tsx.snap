@@ -1,0 +1,1615 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`should render "Auth adopted child ConfirmationPage" content with the get name change instructions in English. 1`] = `
+<DocumentFragment>
+  <main
+    class="govuk-main-wrapper govuk-main-wrapper--l"
+    id="main-content"
+    role="main"
+  >
+    <div
+      class="govuk-grid-row"
+    >
+      <div
+        class="govuk-grid-column-two-thirds"
+      >
+        <div
+          class="govuk-panel govuk-panel--confirmation govuk-!-margin-bottom-7"
+        >
+          <h1
+            class="govuk-panel__title"
+          >
+            Application for Child Benefit received
+          </h1>
+          <div
+            class="govuk-panel__body"
+          >
+            Post your supporting documents
+          </div>
+        </div>
+        <h2
+          class="govuk-heading-m"
+        >
+           What you need to do
+        </h2>
+        <p
+          class="govuk-body"
+        >
+           The information you have provided has been used to create your Child Benefit claim form. 
+        </p>
+        <div>
+          <span
+            class="govuk-hidespace"
+          >
+            <div
+              class="sectionDivStyle</span> class="
+              data-adopted="true"
+              data-node-id="DocumentContainer"
+              id="RULE_KEY"
+              readonly=""
+            >
+              <div
+                class="layout layout-none"
+              >
+                <div
+                  class="layout-body"
+                >
+                  <div
+                    class="rdlWrapperDiv"
+                  >
+                    <div
+                      class="flex content   layout-content-default content-default"
+                      data-methodname="simpleLayout_3"
+                      data-refresh="true"
+                      data-repeat-source="D_DocumentContentSectionListInContext_pa406491943024771pz.pxResults"
+                      data-rowmethodname="GetRDLRow_1"
+                    >
+                      <div
+                        class="content-item content-sub_section item-1   flex flex-row"
+                        name="BASE_REF"
+                      >
+                        <div
+                          class="sectionDivStyle"
+                          data-node-id="SectionContainer"
+                          id="RULE_KEY"
+                          name="BASE_REF"
+                          readonly=""
+                        >
+                          <div
+                            class="layout layout-none"
+                          >
+                            <div
+                              class="layout-body"
+                            >
+                              <div
+                                class="rdlWrapperDiv"
+                              >
+                                <div
+                                  class="flex content   layout-content-default content-default"
+                                  data-methodname="simpleLayout_1"
+                                  data-refresh="true"
+                                  data-repeat-source="D_DocumentContentParagraphListInContext_pa406491972953028pz.pxResults"
+                                  data-rowmethodname="GetRDLRow_1"
+                                >
+                                  <div
+                                    class="content-item content-sub_section item-1   flex flex-row"
+                                    name="BASE_REF"
+                                  >
+                                    <div
+                                      class="sectionDivStyle"
+                                      data-node-id="ParagraphContainer"
+                                      id="RULE_KEY"
+                                      name="BASE_REF"
+                                      readonly=""
+                                    >
+                                      <div
+                                        class="layout layout-none"
+                                      >
+                                        <div
+                                          class="layout-body clearfix"
+                                        >
+                                          <div
+                                            class="flex  content  layout-content-stacked content-stacked content-items-maxwidth"
+                                          >
+                                            <div
+                                              class="content-item content-label item-1 remove-left-spacing remove-right-spacing   dataLabelWrite flex flex-row"
+                                            >
+                                              <p
+                                                class="govuk-body"
+                                              >
+                                                
+You need to post: 
+                                                <br />
+                                                
+
+                                              </p>
+                                              <ul
+                                                class="govuk-list govuk-list--bullet"
+                                              >
+                                                
+
+
+   
+	
+ 
+
+	
+
+
+
+
+                                              </ul>
+                                              
+
+                                              <p />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        class="content-item content-sub_section item-2   flex flex-row"
+                        name="BASE_REF"
+                      >
+                        <div
+                          class="sectionDivStyle"
+                          data-node-id="SectionContainer"
+                          id="RULE_KEY"
+                          name="BASE_REF"
+                          readonly=""
+                        >
+                          <div
+                            class="layout layout-none"
+                          >
+                            <div
+                              class="layout-body"
+                            >
+                              <div
+                                class="rdlWrapperDiv"
+                              >
+                                <div
+                                  class="flex content   layout-content-default content-default"
+                                  data-methodname="simpleLayout_1"
+                                  data-refresh="true"
+                                  data-repeat-source="D_DocumentContentParagraphListInContext_pa406491988506825pz.pxResults"
+                                  data-rowmethodname="GetRDLRow_1"
+                                >
+                                  <div
+                                    class="content-item content-sub_section item-1   flex flex-row"
+                                    name="BASE_REF"
+                                  >
+                                    <div
+                                      class="sectionDivStyle"
+                                      data-node-id="ParagraphContainer"
+                                      id="RULE_KEY"
+                                      name="BASE_REF"
+                                      readonly=""
+                                    >
+                                      <div
+                                        class="layout layout-none"
+                                      >
+                                        <div
+                                          class="layout-body clearfix"
+                                        >
+                                          <div
+                                            class="flex  content  layout-content-stacked content-stacked content-items-maxwidth"
+                                          >
+                                            <div
+                                              class="content-item content-label item-1 remove-left-spacing remove-right-spacing   dataLabelWrite flex flex-row"
+                                            >
+                                              <span
+                                                class="govuk-hidespace"
+                                              />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </span>
+        </div>
+        <p
+          class="govuk-body"
+        >
+          After you have 
+          <a
+            href=""
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            printed this form and signed and dated this Declaration (opens in new tab)
+          </a>
+          , return the form with any documents we need to: 
+        </p>
+        <p
+          class="govuk-body govuk-!-font-weight-bold"
+        >
+          Child Benefit Office (GB)
+          <br />
+          Washington
+          <br />
+          NEWCASTLE UPON TYNE
+          <br />
+          NE88 1ZD
+        </p>
+        <p
+          class="govuk-body"
+        >
+           We’ll normally return any documents you have sent us within 4 weeks. 
+        </p>
+        <hr
+          class="govuk-section-break govuk-section-break--m"
+        />
+        <h2
+          class="govuk-heading-m"
+        >
+          Tell us about a name change
+        </h2>
+        <p
+          class="govuk-body"
+        >
+          If your name is incorrect, you can 
+          <a
+            class="govuk-link govuk-link--no-visited-state"
+            href="https://www.tax.service.gov.uk/digital-forms/form/notification-of-a-change-in-personal-details/draft/guide"
+            id="homepage"
+          >
+            tell HMRC your name has changed
+          </a>
+          .
+        </p>
+        <p
+          class="govuk-body"
+        >
+          Please note you may still get Child Benefit correspondence using your previous name until we have updated our records.
+        </p>
+        <hr
+          class="govuk-section-break govuk-section-break--m"
+        />
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link"
+            href="https://www.tax.service.gov.uk/feedback/ODXCHB"
+            rel="noreferrer"
+            target="_blank"
+          >
+            What did you think of this service? (opens in new tab)
+          </a>
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link hmrc-report-technical-issue "
+            data-tracking-type="pageNotWorking"
+            href="undefinedcontact/report-technical-problem?newTab=true&service=ChB&referrerUrl=http://localhost/"
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            Is this page not working properly? (opens in new tab)
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+</DocumentFragment>
+`;
+
+exports[`should render "Auth born UK ConfirmationPage" content with the get name change instructions in English. 1`] = `
+<DocumentFragment>
+  <main
+    class="govuk-main-wrapper govuk-main-wrapper--l"
+    id="main-content"
+    role="main"
+  >
+    <div
+      class="govuk-grid-row"
+    >
+      <div
+        class="govuk-grid-column-two-thirds"
+      >
+        <div
+          class="govuk-panel govuk-panel--confirmation govuk-!-margin-bottom-7"
+        >
+          <h1
+            class="govuk-panel__title"
+          >
+             Application for Child Benefit received
+          </h1>
+        </div>
+        <p
+          class="govuk-body"
+        >
+           We've sent your application to the Child Benefit Office.
+        </p>
+        <h2
+          class="govuk-heading-m"
+        >
+           What happens next
+        </h2>
+        <p
+          class="govuk-body"
+        >
+          We aim to process your claim within 28 days, however this can take up to 12 weeks. We will contact you if we need any further information. You do not need to contact us.
+        </p>
+        <p
+          class="govuk-body"
+        >
+          If you have the HMRC app, you may receive a notification to confirm that we have received your claim.
+        </p>
+        <p
+          class="govuk-body"
+        >
+          The HMRC app makes it quick and easy to manage your finances. Find out more and 
+          <a
+            class="govuk-link"
+            href="https://www.gov.uk/guidance/download-the-hmrc-app"
+            rel="noreferrer"
+            target="_blank"
+          >
+            download the app
+            <span
+              class="govuk-visually-hidden"
+            >
+               (opens in new tab)
+            </span>
+          </a>
+           today.
+        </p>
+        <hr
+          class="govuk-section-break govuk-section-break--m"
+        />
+        <h2
+          class="govuk-heading-m"
+        >
+          Tell us about a name change
+        </h2>
+        <p
+          class="govuk-body"
+        >
+          If your name is incorrect, you can 
+          <a
+            class="govuk-link govuk-link--no-visited-state"
+            href="https://www.tax.service.gov.uk/digital-forms/form/notification-of-a-change-in-personal-details/draft/guide"
+            id="homepage"
+          >
+            tell HMRC your name has changed
+          </a>
+          .
+        </p>
+        <p
+          class="govuk-body"
+        >
+          Please note you may still get Child Benefit correspondence using your previous name until we have updated our records.
+        </p>
+        <hr
+          class="govuk-section-break govuk-section-break--m"
+        />
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link"
+            href="https://www.tax.service.gov.uk/feedback/ODXCHB"
+            rel="noreferrer"
+            target="_blank"
+          >
+            What did you think of this service? (opens in new tab)
+          </a>
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link hmrc-report-technical-issue "
+            data-tracking-type="pageNotWorking"
+            href="undefinedcontact/report-technical-problem?newTab=true&service=ChB&referrerUrl=http://localhost/"
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            Is this page not working properly? (opens in new tab)
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+</DocumentFragment>
+`;
+
+exports[`should render "Auth born UK ConfirmationPage" content with the get name change instructions in Welsh. 1`] = `
+<DocumentFragment>
+  <main
+    class="govuk-main-wrapper govuk-main-wrapper--l"
+    id="main-content"
+    role="main"
+  >
+    <div
+      class="govuk-grid-row"
+    >
+      <div
+        class="govuk-grid-column-two-thirds"
+      >
+        <div
+          class="govuk-panel govuk-panel--confirmation govuk-!-margin-bottom-7"
+        >
+          <h1
+            class="govuk-panel__title"
+          >
+             Cais am Fudd-dal Plant wedi dod i law
+          </h1>
+        </div>
+        <p
+          class="govuk-body"
+        >
+           Rwyf wedi anfon eich cais i’r Swyddfa Budd-dal Plant.
+        </p>
+        <h2
+          class="govuk-heading-m"
+        >
+           Yr hyn sy’n digwydd nesaf
+        </h2>
+        <p
+          class="govuk-body"
+        >
+          Rydym yn anelu at brosesu’ch hawliad cyn pen 28 diwrnod, fodd bynnag gall hyn gymryd hyd at 12 wythnos. Byddwn yn cysylltu â chi os bydd angen gwybodaeth bellach arnom. Nid oes angen i chi gysylltu â ni.
+        </p>
+        <p
+          class="govuk-body"
+        >
+          Os yw’r ap CThEF gennych, efallai y byddwch yn cael hysbysiad i gadarnhau bod eich hawliad wedi dod i law.
+        </p>
+        <p
+          class="govuk-body"
+        >
+          Mae ap CThEF yn gwneud rholi eich arian yn rhywbeth cyflym ac yn hawdd. Dysgwch ragor a 
+          <a
+            class="govuk-link"
+            href="https://www.gov.uk/guidance/download-the-hmrc-app"
+            rel="noreferrer"
+            target="_blank"
+          >
+            lawrlwythwch yr ap
+            <span
+              class="govuk-visually-hidden"
+            >
+               (yn agor tab newydd)
+            </span>
+          </a>
+           heddiw.
+        </p>
+        <hr
+          class="govuk-section-break govuk-section-break--m"
+        />
+        <h2
+          class="govuk-heading-m"
+        >
+          Rhoi gwybod i ni am newid enw
+        </h2>
+        <p
+          class="govuk-body"
+        >
+          Os yw eich enw yn anghywir, gallwch 
+          <a
+            class="govuk-link govuk-link--no-visited-state"
+            href="https://www.tax.service.gov.uk/digital-forms/form/notification-of-a-change-in-personal-details/draft/guide"
+            id="homepage"
+          >
+            roi gwybod i CThEF fod eich enw wedi newid
+          </a>
+          .
+        </p>
+        <p
+          class="govuk-body"
+        >
+          Sylwer, mae’n bosibl y byddwch yn dal i gael gohebiaeth Budd-dal Plant gyda’ch enw blaenorol hyd nes y byddwn wedi diweddaru ein cofnodion.
+        </p>
+        <hr
+          class="govuk-section-break govuk-section-break--m"
+        />
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link"
+            href="https://www.tax.service.gov.uk/feedback/ODXCHB"
+            rel="noreferrer"
+            target="_blank"
+          >
+            Beth oedd eich barn am y gwasanaeth hwn? (yn agor tab newydd)
+          </a>
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link hmrc-report-technical-issue "
+            data-tracking-type="pageNotWorking"
+            href="undefinedcontact/report-technical-problem?newTab=true&service=ChB&referrerUrl=http://localhost/"
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            A yw’r dudalen hon yn gweithio’n iawn? (yn agor tab newydd)
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+</DocumentFragment>
+`;
+
+exports[`should render "Auth born abroad ConfirmationPage" content with the get name change instructions in English. 1`] = `
+<DocumentFragment>
+  <main
+    class="govuk-main-wrapper govuk-main-wrapper--l"
+    id="main-content"
+    role="main"
+  >
+    <div
+      class="govuk-grid-row"
+    >
+      <div
+        class="govuk-grid-column-two-thirds"
+      >
+        <div
+          class="govuk-panel govuk-panel--confirmation govuk-!-margin-bottom-7"
+        >
+          <h1
+            class="govuk-panel__title"
+          >
+            Application for Child Benefit received
+          </h1>
+          <div
+            class="govuk-panel__body"
+          >
+            Post your supporting documents
+          </div>
+        </div>
+        <h2
+          class="govuk-heading-m"
+        >
+           What you need to do
+        </h2>
+        <p
+          class="govuk-body"
+        >
+           The information you have provided has been used to create your Child Benefit claim form. 
+        </p>
+        <div>
+          <span
+            class="govuk-hidespace"
+          >
+            <div
+              class="sectionDivStyle</span> class="
+              data-bornabroad="true"
+              data-node-id="DocumentContainer"
+              id="RULE_KEY"
+              readonly=""
+            >
+              <div
+                class="layout layout-none"
+              >
+                <div
+                  class="layout-body"
+                >
+                  <div
+                    class="rdlWrapperDiv"
+                  >
+                    <div
+                      class="flex content   layout-content-default content-default"
+                      data-methodname="simpleLayout_3"
+                      data-refresh="true"
+                      data-repeat-source="D_DocumentContentSectionListInContext_pa406491943024771pz.pxResults"
+                      data-rowmethodname="GetRDLRow_1"
+                    >
+                      <div
+                        class="content-item content-sub_section item-1   flex flex-row"
+                        name="BASE_REF"
+                      >
+                        <div
+                          class="sectionDivStyle"
+                          data-node-id="SectionContainer"
+                          id="RULE_KEY"
+                          name="BASE_REF"
+                          readonly=""
+                        >
+                          <div
+                            class="layout layout-none"
+                          >
+                            <div
+                              class="layout-body"
+                            >
+                              <div
+                                class="rdlWrapperDiv"
+                              >
+                                <div
+                                  class="flex content   layout-content-default content-default"
+                                  data-methodname="simpleLayout_1"
+                                  data-refresh="true"
+                                  data-repeat-source="D_DocumentContentParagraphListInContext_pa406491972953028pz.pxResults"
+                                  data-rowmethodname="GetRDLRow_1"
+                                >
+                                  <div
+                                    class="content-item content-sub_section item-1   flex flex-row"
+                                    name="BASE_REF"
+                                  >
+                                    <div
+                                      class="sectionDivStyle"
+                                      data-node-id="ParagraphContainer"
+                                      id="RULE_KEY"
+                                      name="BASE_REF"
+                                      readonly=""
+                                    >
+                                      <div
+                                        class="layout layout-none"
+                                      >
+                                        <div
+                                          class="layout-body clearfix"
+                                        >
+                                          <div
+                                            class="flex  content  layout-content-stacked content-stacked content-items-maxwidth"
+                                          >
+                                            <div
+                                              class="content-item content-label item-1 remove-left-spacing remove-right-spacing   dataLabelWrite flex flex-row"
+                                            >
+                                              <p
+                                                class="govuk-body"
+                                              >
+                                                
+You need to post: 
+                                                <br />
+                                                
+
+                                              </p>
+                                              <ul
+                                                class="govuk-list govuk-list--bullet"
+                                              >
+                                                
+
+
+   
+	
+ 
+
+	
+
+
+
+
+                                              </ul>
+                                              
+
+                                              <p />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        class="content-item content-sub_section item-2   flex flex-row"
+                        name="BASE_REF"
+                      >
+                        <div
+                          class="sectionDivStyle"
+                          data-node-id="SectionContainer"
+                          id="RULE_KEY"
+                          name="BASE_REF"
+                          readonly=""
+                        >
+                          <div
+                            class="layout layout-none"
+                          >
+                            <div
+                              class="layout-body"
+                            >
+                              <div
+                                class="rdlWrapperDiv"
+                              >
+                                <div
+                                  class="flex content   layout-content-default content-default"
+                                  data-methodname="simpleLayout_1"
+                                  data-refresh="true"
+                                  data-repeat-source="D_DocumentContentParagraphListInContext_pa406491988506825pz.pxResults"
+                                  data-rowmethodname="GetRDLRow_1"
+                                >
+                                  <div
+                                    class="content-item content-sub_section item-1   flex flex-row"
+                                    name="BASE_REF"
+                                  >
+                                    <div
+                                      class="sectionDivStyle"
+                                      data-node-id="ParagraphContainer"
+                                      id="RULE_KEY"
+                                      name="BASE_REF"
+                                      readonly=""
+                                    >
+                                      <div
+                                        class="layout layout-none"
+                                      >
+                                        <div
+                                          class="layout-body clearfix"
+                                        >
+                                          <div
+                                            class="flex  content  layout-content-stacked content-stacked content-items-maxwidth"
+                                          >
+                                            <div
+                                              class="content-item content-label item-1 remove-left-spacing remove-right-spacing   dataLabelWrite flex flex-row"
+                                            >
+                                              <span
+                                                class="govuk-hidespace"
+                                              />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </span>
+        </div>
+        <p
+          class="govuk-body"
+        >
+          After you have 
+          <a
+            href=""
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            printed this form and signed and dated this Declaration (opens in new tab)
+          </a>
+          , return the form with any documents we need to: 
+        </p>
+        <p
+          class="govuk-body govuk-!-font-weight-bold"
+        >
+          Child Benefit Office (GB)
+          <br />
+          Washington
+          <br />
+          NEWCASTLE UPON TYNE
+          <br />
+          NE88 1ZD
+        </p>
+        <p
+          class="govuk-body"
+        >
+           We’ll normally return any documents you have sent us within 4 weeks. 
+        </p>
+        <hr
+          class="govuk-section-break govuk-section-break--m"
+        />
+        <h2
+          class="govuk-heading-m"
+        >
+          Tell us about a name change
+        </h2>
+        <p
+          class="govuk-body"
+        >
+          If your name is incorrect, you can 
+          <a
+            class="govuk-link govuk-link--no-visited-state"
+            href="https://www.tax.service.gov.uk/digital-forms/form/notification-of-a-change-in-personal-details/draft/guide"
+            id="homepage"
+          >
+            tell HMRC your name has changed
+          </a>
+          .
+        </p>
+        <p
+          class="govuk-body"
+        >
+          Please note you may still get Child Benefit correspondence using your previous name until we have updated our records.
+        </p>
+        <hr
+          class="govuk-section-break govuk-section-break--m"
+        />
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link"
+            href="https://www.tax.service.gov.uk/feedback/ODXCHB"
+            rel="noreferrer"
+            target="_blank"
+          >
+            What did you think of this service? (opens in new tab)
+          </a>
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link hmrc-report-technical-issue "
+            data-tracking-type="pageNotWorking"
+            href="undefinedcontact/report-technical-problem?newTab=true&service=ChB&referrerUrl=http://localhost/"
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            Is this page not working properly? (opens in new tab)
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+</DocumentFragment>
+`;
+
+exports[`should render "Auth hicbic born abroad ConfirmationPage" should not contain the get name change instructions. 1`] = `
+<DocumentFragment>
+  <main
+    class="govuk-main-wrapper govuk-main-wrapper--l"
+    id="main-content"
+    role="main"
+  >
+    <div
+      class="govuk-grid-row"
+    >
+      <div
+        class="govuk-grid-column-two-thirds"
+      >
+        <div
+          class="govuk-panel govuk-panel--confirmation govuk-!-margin-bottom-7"
+        >
+          <h1
+            class="govuk-panel__title"
+          >
+            Submited
+          </h1>
+        </div>
+        <h2
+          class="govuk-heading-m"
+        >
+           What happens next
+        </h2>
+        <p
+          class="govuk-body"
+        >
+          You have now told us that you would like to be paid Child Benefit.
+        </p>
+        <p
+          class="govuk-body"
+        >
+          We will pay Child Benefit to you from 7 April 2024.
+        </p>
+        <p
+          class="govuk-body"
+        >
+          You will receive your payment within 28 days from your opt-in date.
+        </p>
+        <h2
+          class="govuk-heading-m"
+        >
+          If your circumstances change
+        </h2>
+        <p
+          class="govuk-body"
+        >
+          You must 
+          <a
+            class="govuk-link"
+            href="https://www.gov.uk/child-benefit-tax-charge/your-circumstances-change"
+            rel="noreferrer"
+            target="_blank"
+          >
+            tell the Child Benefit office about changes in your family life that affect your entitlement to Child Benefit.
+          </a>
+        </p>
+        <h2
+          class="govuk-heading-m"
+        >
+          Before you go
+        </h2>
+        <p
+          class="govuk-body"
+        >
+          Your feedback helps us make our service better.
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link"
+            href="https://www.tax.service.gov.uk/feedback/ODXCHB"
+            rel="noreferrer"
+            target="_blank"
+          >
+            Take our survey
+          </a>
+           to share your feedback on this service. It takes about 1 minute to complete.
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link hmrc-report-technical-issue "
+            data-tracking-type="pageNotWorking"
+            href="undefinedcontact/report-technical-problem?newTab=true&service=ChB&referrerUrl=http://localhost/"
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            Is this page not working properly? (opens in new tab)
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+</DocumentFragment>
+`;
+
+exports[`should render "UnAuth adopted child ConfirmationPage" should not contain the get name change instructions. 1`] = `
+<DocumentFragment>
+  <main
+    class="govuk-main-wrapper govuk-main-wrapper--l"
+    id="main-content"
+    role="main"
+  >
+    <div
+      class="govuk-grid-row"
+    >
+      <div
+        class="govuk-grid-column-two-thirds"
+      >
+        <div
+          class="govuk-panel govuk-panel--confirmation govuk-!-margin-bottom-7"
+        >
+          <h1
+            class="govuk-panel__title"
+          >
+            Application for Child Benefit received
+          </h1>
+          <div
+            class="govuk-panel__body"
+          >
+            Post your supporting documents
+          </div>
+        </div>
+        <h2
+          class="govuk-heading-m"
+        >
+           What you need to do
+        </h2>
+        <p
+          class="govuk-body"
+        >
+           The information you have provided has been used to create your Child Benefit claim form. 
+        </p>
+        <div>
+          <span
+            class="govuk-hidespace"
+          >
+            <div
+              class="sectionDivStyle</span> class="
+              data-adopted="true"
+              data-node-id="DocumentContainer"
+              id="RULE_KEY"
+              readonly=""
+            >
+              <div
+                class="layout layout-none"
+              >
+                <div
+                  class="layout-body"
+                >
+                  <div
+                    class="rdlWrapperDiv"
+                  >
+                    <div
+                      class="flex content   layout-content-default content-default"
+                      data-methodname="simpleLayout_3"
+                      data-refresh="true"
+                      data-repeat-source="D_DocumentContentSectionListInContext_pa406491943024771pz.pxResults"
+                      data-rowmethodname="GetRDLRow_1"
+                    >
+                      <div
+                        class="content-item content-sub_section item-1   flex flex-row"
+                        name="BASE_REF"
+                      >
+                        <div
+                          class="sectionDivStyle"
+                          data-node-id="SectionContainer"
+                          id="RULE_KEY"
+                          name="BASE_REF"
+                          readonly=""
+                        >
+                          <div
+                            class="layout layout-none"
+                          >
+                            <div
+                              class="layout-body"
+                            >
+                              <div
+                                class="rdlWrapperDiv"
+                              >
+                                <div
+                                  class="flex content   layout-content-default content-default"
+                                  data-methodname="simpleLayout_1"
+                                  data-refresh="true"
+                                  data-repeat-source="D_DocumentContentParagraphListInContext_pa406491972953028pz.pxResults"
+                                  data-rowmethodname="GetRDLRow_1"
+                                >
+                                  <div
+                                    class="content-item content-sub_section item-1   flex flex-row"
+                                    name="BASE_REF"
+                                  >
+                                    <div
+                                      class="sectionDivStyle"
+                                      data-node-id="ParagraphContainer"
+                                      id="RULE_KEY"
+                                      name="BASE_REF"
+                                      readonly=""
+                                    >
+                                      <div
+                                        class="layout layout-none"
+                                      >
+                                        <div
+                                          class="layout-body clearfix"
+                                        >
+                                          <div
+                                            class="flex  content  layout-content-stacked content-stacked content-items-maxwidth"
+                                          >
+                                            <div
+                                              class="content-item content-label item-1 remove-left-spacing remove-right-spacing   dataLabelWrite flex flex-row"
+                                            >
+                                              <p
+                                                class="govuk-body"
+                                              >
+                                                
+You need to post: 
+                                                <br />
+                                                
+
+                                              </p>
+                                              <ul
+                                                class="govuk-list govuk-list--bullet"
+                                              >
+                                                
+
+
+   
+	
+ 
+
+	
+
+
+
+
+                                              </ul>
+                                              
+
+                                              <p />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        class="content-item content-sub_section item-2   flex flex-row"
+                        name="BASE_REF"
+                      >
+                        <div
+                          class="sectionDivStyle"
+                          data-node-id="SectionContainer"
+                          id="RULE_KEY"
+                          name="BASE_REF"
+                          readonly=""
+                        >
+                          <div
+                            class="layout layout-none"
+                          >
+                            <div
+                              class="layout-body"
+                            >
+                              <div
+                                class="rdlWrapperDiv"
+                              >
+                                <div
+                                  class="flex content   layout-content-default content-default"
+                                  data-methodname="simpleLayout_1"
+                                  data-refresh="true"
+                                  data-repeat-source="D_DocumentContentParagraphListInContext_pa406491988506825pz.pxResults"
+                                  data-rowmethodname="GetRDLRow_1"
+                                >
+                                  <div
+                                    class="content-item content-sub_section item-1   flex flex-row"
+                                    name="BASE_REF"
+                                  >
+                                    <div
+                                      class="sectionDivStyle"
+                                      data-node-id="ParagraphContainer"
+                                      id="RULE_KEY"
+                                      name="BASE_REF"
+                                      readonly=""
+                                    >
+                                      <div
+                                        class="layout layout-none"
+                                      >
+                                        <div
+                                          class="layout-body clearfix"
+                                        >
+                                          <div
+                                            class="flex  content  layout-content-stacked content-stacked content-items-maxwidth"
+                                          >
+                                            <div
+                                              class="content-item content-label item-1 remove-left-spacing remove-right-spacing   dataLabelWrite flex flex-row"
+                                            >
+                                              <span
+                                                class="govuk-hidespace"
+                                              />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </span>
+        </div>
+        <p
+          class="govuk-body"
+        >
+          After you have 
+          <a
+            href=""
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            printed this form and signed and dated this Declaration (opens in new tab)
+          </a>
+          , return the form with any documents we need to: 
+        </p>
+        <p
+          class="govuk-body govuk-!-font-weight-bold"
+        >
+          Child Benefit Office (GB)
+          <br />
+          Washington
+          <br />
+          NEWCASTLE UPON TYNE
+          <br />
+          NE88 1ZD
+        </p>
+        <p
+          class="govuk-body"
+        >
+           We’ll normally return any documents you have sent us within 4 weeks. 
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link"
+            href="https://www.tax.service.gov.uk/feedback/ODXCHBUA"
+            rel="noreferrer"
+            target="_blank"
+          >
+            What did you think of this service? (opens in new tab)
+          </a>
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link hmrc-report-technical-issue "
+            data-tracking-type="pageNotWorking"
+            href="undefinedcontact/report-technical-problem?newTab=true&service=ChB&referrerUrl=http://localhost/"
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            Is this page not working properly? (opens in new tab)
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+</DocumentFragment>
+`;
+
+exports[`should render "UnAuth born UK ConfirmationPage" should not contain the get name change instructions. 1`] = `
+<DocumentFragment>
+  <main
+    class="govuk-main-wrapper govuk-main-wrapper--l"
+    id="main-content"
+    role="main"
+  >
+    <div
+      class="govuk-grid-row"
+    >
+      <div
+        class="govuk-grid-column-two-thirds"
+      >
+        <div
+          class="govuk-panel govuk-panel--confirmation govuk-!-margin-bottom-7"
+        >
+          <h1
+            class="govuk-panel__title"
+          >
+             Application for Child Benefit received
+          </h1>
+        </div>
+        <p
+          class="govuk-body"
+        >
+           We've sent your application to the Child Benefit Office.
+        </p>
+        <h2
+          class="govuk-heading-m"
+        >
+           What happens next
+        </h2>
+        <p
+          class="govuk-body"
+        >
+          We aim to process your claim within 28 days, however this can take up to 12 weeks. We will contact you if we need any further information. You do not need to contact us.
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link"
+            href="https://www.tax.service.gov.uk/feedback/ODXCHBUA"
+            rel="noreferrer"
+            target="_blank"
+          >
+            What did you think of this service? (opens in new tab)
+          </a>
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link hmrc-report-technical-issue "
+            data-tracking-type="pageNotWorking"
+            href="undefinedcontact/report-technical-problem?newTab=true&service=ChB&referrerUrl=http://localhost/"
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            Is this page not working properly? (opens in new tab)
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+</DocumentFragment>
+`;
+
+exports[`should render "UnAuth born abroad ConfirmationPage" should not contain the get name change instructions. 1`] = `
+<DocumentFragment>
+  <main
+    class="govuk-main-wrapper govuk-main-wrapper--l"
+    id="main-content"
+    role="main"
+  >
+    <div
+      class="govuk-grid-row"
+    >
+      <div
+        class="govuk-grid-column-two-thirds"
+      >
+        <div
+          class="govuk-panel govuk-panel--confirmation govuk-!-margin-bottom-7"
+        >
+          <h1
+            class="govuk-panel__title"
+          >
+            Application for Child Benefit received
+          </h1>
+          <div
+            class="govuk-panel__body"
+          >
+            Post your supporting documents
+          </div>
+        </div>
+        <h2
+          class="govuk-heading-m"
+        >
+           What you need to do
+        </h2>
+        <p
+          class="govuk-body"
+        >
+           The information you have provided has been used to create your Child Benefit claim form. 
+        </p>
+        <div>
+          <span
+            class="govuk-hidespace"
+          >
+            <div
+              class="sectionDivStyle</span> class="
+              data-bornabroad="true"
+              data-node-id="DocumentContainer"
+              id="RULE_KEY"
+              readonly=""
+            >
+              <div
+                class="layout layout-none"
+              >
+                <div
+                  class="layout-body"
+                >
+                  <div
+                    class="rdlWrapperDiv"
+                  >
+                    <div
+                      class="flex content   layout-content-default content-default"
+                      data-methodname="simpleLayout_3"
+                      data-refresh="true"
+                      data-repeat-source="D_DocumentContentSectionListInContext_pa406491943024771pz.pxResults"
+                      data-rowmethodname="GetRDLRow_1"
+                    >
+                      <div
+                        class="content-item content-sub_section item-1   flex flex-row"
+                        name="BASE_REF"
+                      >
+                        <div
+                          class="sectionDivStyle"
+                          data-node-id="SectionContainer"
+                          id="RULE_KEY"
+                          name="BASE_REF"
+                          readonly=""
+                        >
+                          <div
+                            class="layout layout-none"
+                          >
+                            <div
+                              class="layout-body"
+                            >
+                              <div
+                                class="rdlWrapperDiv"
+                              >
+                                <div
+                                  class="flex content   layout-content-default content-default"
+                                  data-methodname="simpleLayout_1"
+                                  data-refresh="true"
+                                  data-repeat-source="D_DocumentContentParagraphListInContext_pa406491972953028pz.pxResults"
+                                  data-rowmethodname="GetRDLRow_1"
+                                >
+                                  <div
+                                    class="content-item content-sub_section item-1   flex flex-row"
+                                    name="BASE_REF"
+                                  >
+                                    <div
+                                      class="sectionDivStyle"
+                                      data-node-id="ParagraphContainer"
+                                      id="RULE_KEY"
+                                      name="BASE_REF"
+                                      readonly=""
+                                    >
+                                      <div
+                                        class="layout layout-none"
+                                      >
+                                        <div
+                                          class="layout-body clearfix"
+                                        >
+                                          <div
+                                            class="flex  content  layout-content-stacked content-stacked content-items-maxwidth"
+                                          >
+                                            <div
+                                              class="content-item content-label item-1 remove-left-spacing remove-right-spacing   dataLabelWrite flex flex-row"
+                                            >
+                                              <p
+                                                class="govuk-body"
+                                              >
+                                                
+You need to post: 
+                                                <br />
+                                                
+
+                                              </p>
+                                              <ul
+                                                class="govuk-list govuk-list--bullet"
+                                              >
+                                                
+
+
+   
+	
+ 
+
+	
+
+
+
+
+                                              </ul>
+                                              
+
+                                              <p />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        class="content-item content-sub_section item-2   flex flex-row"
+                        name="BASE_REF"
+                      >
+                        <div
+                          class="sectionDivStyle"
+                          data-node-id="SectionContainer"
+                          id="RULE_KEY"
+                          name="BASE_REF"
+                          readonly=""
+                        >
+                          <div
+                            class="layout layout-none"
+                          >
+                            <div
+                              class="layout-body"
+                            >
+                              <div
+                                class="rdlWrapperDiv"
+                              >
+                                <div
+                                  class="flex content   layout-content-default content-default"
+                                  data-methodname="simpleLayout_1"
+                                  data-refresh="true"
+                                  data-repeat-source="D_DocumentContentParagraphListInContext_pa406491988506825pz.pxResults"
+                                  data-rowmethodname="GetRDLRow_1"
+                                >
+                                  <div
+                                    class="content-item content-sub_section item-1   flex flex-row"
+                                    name="BASE_REF"
+                                  >
+                                    <div
+                                      class="sectionDivStyle"
+                                      data-node-id="ParagraphContainer"
+                                      id="RULE_KEY"
+                                      name="BASE_REF"
+                                      readonly=""
+                                    >
+                                      <div
+                                        class="layout layout-none"
+                                      >
+                                        <div
+                                          class="layout-body clearfix"
+                                        >
+                                          <div
+                                            class="flex  content  layout-content-stacked content-stacked content-items-maxwidth"
+                                          >
+                                            <div
+                                              class="content-item content-label item-1 remove-left-spacing remove-right-spacing   dataLabelWrite flex flex-row"
+                                            >
+                                              <span
+                                                class="govuk-hidespace"
+                                              />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </span>
+        </div>
+        <p
+          class="govuk-body"
+        >
+          After you have 
+          <a
+            href=""
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            printed this form and signed and dated this Declaration (opens in new tab)
+          </a>
+          , return the form with any documents we need to: 
+        </p>
+        <p
+          class="govuk-body govuk-!-font-weight-bold"
+        >
+          Child Benefit Office (GB)
+          <br />
+          Washington
+          <br />
+          NEWCASTLE UPON TYNE
+          <br />
+          NE88 1ZD
+        </p>
+        <p
+          class="govuk-body"
+        >
+           We’ll normally return any documents you have sent us within 4 weeks. 
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link"
+            href="https://www.tax.service.gov.uk/feedback/ODXCHBUA"
+            rel="noreferrer"
+            target="_blank"
+          >
+            What did you think of this service? (opens in new tab)
+          </a>
+        </p>
+        <p
+          class="govuk-body"
+        >
+          <a
+            class="govuk-link hmrc-report-technical-issue "
+            data-tracking-type="pageNotWorking"
+            href="undefinedcontact/report-technical-problem?newTab=true&service=ChB&referrerUrl=http://localhost/"
+            rel="noreferrer noopener"
+            target="_blank"
+          >
+            Is this page not working properly? (opens in new tab)
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+</DocumentFragment>
+`;

@@ -11,10 +11,13 @@ export default function NewClaimContent(props) {
     );
     beginNewClaimButton?.addEventListener('contextmenu', event => event.preventDefault());
   }, []);
+
   const keyHandler = e => {
     if (e?.ctrlKey) {
       e.preventDefault();
+      console.log("if", 1);
     } else {
+      console.log("if", 2);
       beginClaim();
     }
   };

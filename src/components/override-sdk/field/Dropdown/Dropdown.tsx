@@ -60,7 +60,6 @@ export default function Dropdown(props) {
         sessionStorage.setItem('dropdownEmptyValue', selectedOption?.value ?? '');
         setOptions(optionsList);
       } catch (err) {
-        // eslint-disable-next-line no-console
         console.log(err);
       }
     }

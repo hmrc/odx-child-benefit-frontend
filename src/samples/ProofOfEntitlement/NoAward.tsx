@@ -1,12 +1,19 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import setPageTitle from '../../components/helpers/setPageTitleHelpers';
+import { Heading } from 'hmrc-gds-react-components';
 
 export default function NoAwardPage() {
   const { t } = useTranslation();
+  const landingPageHeading = t('NO_AWARD_HEADING');
+
+  useEffect(() => {
+    setPageTitle();
+  }, [landingPageHeading]);
 
   return (
     <>
-      <h1 className='govuk-heading-xl'>{t('NO_AWARD_HEADING')}</h1>
+      <Heading className="govuk-heading-xl" headingLevel={1}>{landingPageHeading}</Heading>
       <p className='govuk-body'>{t('NO_AWARD_CANNOT_FIND_CLAIM')}</p>
       <p className='govuk-body'>{t('NO_AWARD_THIS_MAY_BE_BECAUSE')}</p>
       <ul className='govuk-list govuk-list--bullet'>

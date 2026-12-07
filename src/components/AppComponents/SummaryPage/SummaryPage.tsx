@@ -1,8 +1,8 @@
 import React, { useEffect, forwardRef } from 'react';
 import MainWrapper from '../../BaseComponents/MainWrapper';
-import Button from '../../BaseComponents/Button/Button';
 import ParsedHTML from '../../helpers/formatters/ParsedHtml';
 import setPageTitle from '../../helpers/setPageTitleHelpers';
+import { BackLink } from 'hmrc-gds-react-components';
 
 const SummaryPage = forwardRef<HTMLDivElement, any>((props, ref) => {
   const { summaryTitle, summaryContent, summaryBanner, backlinkProps } = props;
@@ -15,9 +15,7 @@ const SummaryPage = forwardRef<HTMLDivElement, any>((props, ref) => {
   return (
     <>
       {!summaryBanner && summaryContent && backlinkAction && (
-        <Button variant='backlink' onClick={backlinkAction}>
-          {backlinkText}
-        </Button>
+        <BackLink text={backlinkText} handleBackLink={backlinkAction} />
       )}
       <MainWrapper>
         <div ref={ref}>

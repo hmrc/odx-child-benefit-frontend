@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import LoadingWrapper from './LoadingWrapper';
 import { LoadingSpinnerProps } from './LoadingSpinner';
+import { Heading } from 'hmrc-gds-react-components';
 
 jest.mock('./LoadingSpinner', () => props => <div data-test-id='loading-spinner' {...props} />);
 
@@ -14,7 +15,7 @@ describe('LoadingWrapper Component', () => {
   test('renders LoadingSpinner when pageIsLoading is true', () => {
     render(
       <LoadingWrapper pageIsLoading spinnerProps={spinnerProps}>
-        <h1>Page loaded</h1>
+      <Heading className="govuk-heading-l" headingLevel={1}>Page loaded</Heading>
       </LoadingWrapper>
     );
 

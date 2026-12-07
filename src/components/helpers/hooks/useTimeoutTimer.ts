@@ -9,7 +9,7 @@ export default function useTimeoutTimer(
       PCore.onPCoreReady(() => {
         PCore.getStore().subscribe(() =>
           // stay active when pega store changes
-          staySignedIn(setShowTimeoutModal, 'D_ClaimantSubmittedChBCases', null, null)
+          staySignedIn(setShowTimeoutModal, 'D_ClaimantSubmittedChBCases')
         );
       });
       initTimeout(setShowTimeoutModal, false, true, false);

@@ -9,6 +9,7 @@ import './DefaultForm.css';
 import InstructionTextComponent from './InstructionTextComponent';
 import getFormattedInstructionText from './DefaultFormUtils';
 import { useTranslation } from 'react-i18next';
+import { generateChildComponentNameField } from '../../../helpers/utils';
 
 export default function DefaultForm(props) {
   const { getPConnect, readOnly, additionalProps, configAlternateDesignSystem } = props;
@@ -134,19 +135,24 @@ export default function DefaultForm(props) {
     } else {
       displayOrder = `${idx}`;
     }
+
+    const childIsCheckbox =
+      Array.isArray(childPConnect?.getMetadata()?.children) &&
+      childPConnect?.getMetadata()?.children[0]?.type === 'Checkbox';
+
+    const generatedName = generateChildComponentNameField(
+      childPConnect,
+      props.context,
+      childIsCheckbox
+    );
+
     childPConnect.registerAdditionalProps({ displayOrder });
     childPConnect.setInheritedProp('displayOrder', displayOrder);
-    const formattedContext = props.context ? props.context?.split('.').pop() : '';
-    const formattedPropertyName =
-      childPConnect.getStateProps().value && childPConnect.getStateProps().value.split('.').pop();
-    const generatedName = props.context
-      ? `${formattedContext}-${formattedPropertyName}`
-      : `${formattedPropertyName}`;
     childPConnect.registerAdditionalProps({ name: generatedName });
     if (additionalProps.hasBeenWrapped) childPConnect.setStateProps({ hasBeenWrapped: true });
     return createElement(createPConnectComponent(), {
       ...kid,
-      key: idx, // eslint-disable-line react/no-array-index-key
+      key: idx, 
       extraProps,
       instructionText,
       instructionExists
@@ -224,12 +230,11 @@ export default function DefaultForm(props) {
             DFName: props.localeReference,
             OverrideLabelValue: localizedVal(
               containerName,
-              'Assignment',
-              '@BASECLASS!GENERIC!PYGENERICFIELDS'
+              'Assignment'
             ),
             instructionText:
               instructionExists && !singleQuestionPage
-                ? null
+                ? ''
                 : (getFormattedInstructionText(instructionText) as string)
           }}
         >

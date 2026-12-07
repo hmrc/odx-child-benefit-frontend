@@ -37,6 +37,7 @@ export default function HmrcOdxGdsTaskListTemplate(props: HmrcOdxGdsTaskListTemp
 
   useEffect(() => {
     sessionStorage.setItem('isTasklistScreen', 'true');
+    sessionStorage.setItem('isAnsSaved', 'true');
     sessionStorage.removeItem('isTasklistClicked');
   }, []);
 
@@ -50,7 +51,8 @@ export default function HmrcOdxGdsTaskListTemplate(props: HmrcOdxGdsTaskListTemp
   if (sessionStorage.getItem('isTasklistClicked') === 'true') {
     data = caseTaskListData;
   } else {
-    data = JSON.parse(sessionStorage.getItem('tasklistData')) || caseTaskListData;
+    const tasklistData = sessionStorage.getItem('tasklistData');
+    data = tasklistData ? JSON.parse(tasklistData) : caseTaskListData;
   }
 
   // Loop through the data to determine the number of sections in total and how many are flagged as complete.
@@ -69,12 +71,15 @@ export default function HmrcOdxGdsTaskListTemplate(props: HmrcOdxGdsTaskListTemp
     sessionStorage.removeItem('isComingFromPortal');
     sessionStorage.removeItem('stepIDCYA');
 
-    window.sessionStorage.setItem('hasAutocompleteLoaded', 'false');
-    getPConnect().setValue('.SelectedTask', section, '', false);
-    getPConnect().getActionsApi().finishAssignment(context);
+    const pConn = getPConnect();
+    const actions = pConn.getActionsApi();
+    actions.updateFieldValue('.SelectedTask', section);
+    actions.finishAssignment(context);
     PCore.getPubSubUtils().publish('assignmentFinishedOnTaskListClicked', {});
     sessionStorage.setItem('isTasklistClicked', 'true');
     sessionStorage.setItem('isTasklistScreen', 'false');
+
+    window.sessionStorage.setItem('hasAutocompleteLoaded', 'false');
   };
 
   const labelStatusMapping = status => {
@@ -205,7 +210,6 @@ export default function HmrcOdxGdsTaskListTemplate(props: HmrcOdxGdsTaskListTemp
           {cssHooks === 'unauth' ? t('CONTINUE') : t('SAVE_AND_CONTINUE')}
         </Button>
       ) : (
-        // eslint-disable-next-line react/jsx-no-useless-fragment
         <></>
       )}
 

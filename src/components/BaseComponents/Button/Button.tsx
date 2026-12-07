@@ -21,7 +21,7 @@ export default function Button(props: React.PropsWithChildren<any>) {
   };
 
   const { t } = useTranslation();
-  const [pointerState, setPointerState] = useState<Object>({});
+  const [pointerState, setPointerState] = useState<object>({});
 
   if (!Object.prototype.hasOwnProperty.call(attributes, 'className')) {
     attributes.className = '';
@@ -101,7 +101,11 @@ export default function Button(props: React.PropsWithChildren<any>) {
           onClick(e);
         }}
         {...attributes}
-        className='govuk-back-link'
+        className={
+          attributes.className
+            ? 'govuk-back-link'.concat(' ', attributes.className)
+            : 'govuk-back-link'
+        }
         aria-label={isMobileApp ? t('BACK_ARIA_LABEL') : undefined}
       >
         {children ? ` ${children}` : t('BACK')}
@@ -128,7 +132,6 @@ export default function Button(props: React.PropsWithChildren<any>) {
   }
 
   return (
-    // eslint-disable-next-line react/button-has-type
     <button {...buttonAttributes} onClick={onClick} id={id}>
       {children}
     </button>

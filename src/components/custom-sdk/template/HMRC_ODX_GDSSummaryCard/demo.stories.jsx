@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Input,
   // useTheme,
@@ -6,7 +7,7 @@ import {
   RadioButton
 } from '@pega/cosmos-react-core'; // components required for render
 import HmrcOdxGdsSummaryCard from './index'; // import the component to test
-import { pyReviewRawMetadata, regionChildrenResolved } from './mock.stories'; // inport test data
+import { pyReviewRawMetadata, regionChildrenResolved } from './mock'; // inport test data
 import { Region } from './utils'; // utility functions - TODO make more generic and widely globally available
 
 // supply Storybook with naming parameters
@@ -14,16 +15,18 @@ export default {
   title: 'HmrcOdxGdsSummaryCard',
   component: HmrcOdxGdsSummaryCard
 };
-let Template = {};
-export const Primary = Template.bind({});
 
-Template = args => {
+const Template = args => {
   const regionAChildren = pyReviewRawMetadata.children[0].children.map(child => {
-    return Primary.args.getPConnect().createComponent(child);
+    return (
+      <div key={`regionA-${child.config.name}`}>{args.getPConnect().createComponent(child)}</div>
+    );
   });
 
   const regionBChildren = pyReviewRawMetadata.children[0].children.map(child => {
-    return Primary.args.getPConnect().createComponent(child);
+    return (
+      <div key={`regionB-${child.config.name}`}>{args.getPConnect().createComponent(child)}</div>
+    );
   });
 
   // children is the child contained within the PizzaPlanetOdxGdsSummaryCard wrapper
@@ -119,86 +122,139 @@ const renderField = resolvedProps => {
 };
 
 // core template as used by Storybook
-Primary.args = {
-  handleOnClick: () => {
-    return false;
-  },
-  template: 'Review answers template',
-  showHighlightedData: true,
-  label: 'Review answers',
-  sectionHeader: 'Claimant answers',
-  useType: 1,
-  showLabel: 'true',
-  stepId: '1',
-  actions: {
-    navigateToStep: () => {
-      // Return the children array for the mock.
-      const navigateToStepPromise = new Promise(resolve => {
-        // Perform asynchronous operation
-        // ...
-        // Simulate successful response
-        resolve('Data');
-        // Simulate error response
-        // reject(new Error('Error fetching data'));
-      });
+export const Primary = () => {
+  if (!window.PCore) {
+    window.PCore = {};
+  }
 
-      return navigateToStepPromise;
-    }
-  },
-  getPConnect: () => {
+  window.PCore.getStoreValue = () => {
+    return true;
+  };
+
+  window.PCore.getConstants = () => {
     return {
-      getChildren: () => {
-        // Return the children array for the mock.
-        return pyReviewRawMetadata.children;
-      },
-      getRawMetadata: () => {
-        // Return the complete mock object.
-        return pyReviewRawMetadata;
-      },
-      getInheritedProps: () => {
-        // Obtain the array and perform no operation as this set as this is a mock.
-        return pyReviewRawMetadata.config.inheritedProps;
-      },
-      createComponent: config => {
-        // create the desired component from the resolved mock data
-        switch (config.config.name) {
-          // case '@P .pyStatusWork':
-          //   return renderField(pyReviewResolved.highlightedData[0].config);
-          // case '@P .pyID':
-          //   return renderField(pyReviewResolved.highlightedData[1].config);
-          // case '@P .pxCreateDateTime':
-          //   return renderField(pyReviewResolved.highlightedData[2].config);
-          // case '@USER .pxCreateOperator':
-          //   return renderField(pyReviewResolved.highlightedData[3].config);
-          // case '@P .pySLADeadline':
-          //   return renderField(regionChildrenResolved[0]);
-          // case '@P .pySLAGoal':
-          //   return renderField(regionChildrenResolved[1]);
-          // case '@P .pySLAStartTime':
-          //   return renderField(regionChildrenResolved[2]);
-          case 'NINumber':
-            return renderField(regionChildrenResolved[0]);
-          case 'NameDetails':
-            return renderField(regionChildrenResolved[1]);
-          case 'DateOfBirth':
-            return renderField(regionChildrenResolved[2]);
-          case 'SubjectToImmigration':
-            return renderField(regionChildrenResolved[3]);
-          default:
-            return '';
-
-          // TODO - need to make more generic. Throws an error if no match
-        }
-      },
-      setInheritedProp: () => {
-        // Obtain the array and perform no operation as this set as this is a mock.
-      },
-      resolveConfigProps: () => {
-        // Resolve config props
-      },
-      getContextName: () => {
-        // Resolve config props
+      APP: {
+        APP: 'HmrcOdxGdsSummaryCard'
       }
     };
-  }
+  };
+
+  window.PCore.getFormUtils = () => {
+    return {
+      getEditableFields: () => {
+        return [{ name: 'HmrcOdxGdsSummaryCard' }];
+      }
+    };
+  };
+
+  window.PCore.getContainerUtils = () => {
+    return {
+      getActiveContainerItemName: () => {
+        return 'HmrcOdxGdsSummaryCard';
+      },
+      getActiveContainerItemContext: () => {
+        return 'HmrcOdxGdsSummaryCard';
+      }
+    };
+  };
+
+  const [value, setValue] = useState('');
+
+  const props = {
+    handleOnClick: () => {
+      return false;
+    },
+    template: 'Review answers template',
+    showHighlightedData: true,
+    label: 'Review answers',
+    sectionHeader: 'Claimant answers',
+    useType: 1,
+    showLabel: 'true',
+    stepId: '1',
+    actions: {
+      navigateToStep: () => {
+        // Return the children array for the mock.
+        const navigateToStepPromise = new Promise(resolve => {
+          // Perform asynchronous operation
+          // ...
+          // Simulate successful response
+          resolve('Data');
+          // Simulate error response
+          // reject(new Error('Error fetching data'));
+        });
+
+        return navigateToStepPromise;
+      }
+    },
+    getPConnect: () => {
+      return {
+        getChildren: () => {
+          // Return the children array for the mock.
+          return pyReviewRawMetadata.children;
+        },
+        getRawMetadata: () => {
+          // Return the complete mock object.
+          return pyReviewRawMetadata;
+        },
+        getInheritedProps: () => {
+          // Obtain the array and perform no operation as this set as this is a mock.
+          return pyReviewRawMetadata.config.inheritedProps;
+        },
+        createComponent: config => {
+          // create the desired component from the resolved mock data
+          switch (config.config.name) {
+            // case '@P .pyStatusWork':
+            //   return renderField(pyReviewResolved.highlightedData[0].config);
+            // case '@P .pyID':
+            //   return renderField(pyReviewResolved.highlightedData[1].config);
+            // case '@P .pxCreateDateTime':
+            //   return renderField(pyReviewResolved.highlightedData[2].config);
+            // case '@USER .pxCreateOperator':
+            //   return renderField(pyReviewResolved.highlightedData[3].config);
+            // case '@P .pySLADeadline':
+            //   return renderField(regionChildrenResolved[0]);
+            // case '@P .pySLAGoal':
+            //   return renderField(regionChildrenResolved[1]);
+            // case '@P .pySLAStartTime':
+            //   return renderField(regionChildrenResolved[2]);
+            case 'NINumber':
+              return renderField(regionChildrenResolved[0]);
+            case 'NameDetails':
+              return renderField(regionChildrenResolved[1]);
+            case 'DateOfBirth':
+              return renderField(regionChildrenResolved[2]);
+            case 'SubjectToImmigration':
+              return renderField(regionChildrenResolved[3]);
+            default:
+              return '';
+
+            // TODO - need to make more generic. Throws an error if no match
+          }
+        },
+        setInheritedProp: () => {
+          // Obtain the array and perform no operation as this set as this is a mock.
+        },
+        resolveConfigProps: () => {
+          // Resolve config props
+        },
+        getContextName: () => {
+          // Resolve config props
+        },
+        getContainerName: () => {
+          return 'Claimant Details';
+        },
+        setValue,
+        getActionsApi: () => {
+          return {
+            updateFieldValue: (propName, theValue) => {
+              setValue(theValue);
+            },
+            finishAssignment: () => {}
+          };
+        }
+      };
+    }
+  };
+
+  return <Template {...props} />;
 };

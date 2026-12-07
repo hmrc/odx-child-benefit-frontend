@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import DateFormatter from '@pega/react-sdk-components/lib/components/helpers/formatters/Date';
 import Button from '../../../components/BaseComponents/Button/Button';
 import PropTypes from 'prop-types';
-import { scrollToTop, GBdate, getServiceShutteredStatus } from '../../helpers/utils';
+import { scrollToTop, getServiceShutteredStatus } from '../../helpers/utils';
 import { useTranslation } from 'react-i18next';
-import WarningText from '../../BaseComponents/WarningText/WarningText';
+import useDateTimeFormatter from '../../helpers/hooks/useDateTimeFormatter';
+import { SummaryList, WarningText, Heading } from 'hmrc-gds-react-components';
 
 declare const PCore: any;
 
@@ -18,11 +18,25 @@ interface ClaimsListProps {
   checkShuttered?;
 }
 
-export default function ClaimsList({ thePConn, data, title, rowClickAction, buttonContent, caseId, checkShuttered }: ClaimsListProps) {
+type Claim = {
+  claimRef: string;
+  dateCreated: string;
+  dateUpdated: string;
+  childrenAdded?: boolean;
+  children: {
+    firstName: string;
+    lastName: string;
+    dob?: string;
+  }[];
+  actionButton?: React.ReactNode;
+  status: { text: string; tagColour: string; };
+};
+
+export default function ClaimsList({ thePConn, data, title, rowClickAction, buttonContent, checkShuttered }: ClaimsListProps) {
   const { t } = useTranslation();
   const docIDForReturnSlip = 'CR0002';
   const locale = PCore.getEnvironmentInfo().locale.replaceAll('-', '_');
-  const [claims, setClaims] = useState([]);
+  const [claims, setClaims] = useState<Claim[]>([]);
 
   const statusMapping = status => {
     switch (status) {
@@ -49,15 +63,14 @@ export default function ClaimsList({ thePConn, data, title, rowClickAction, butt
 
   const containerManger = thePConn.getContainerManager();
   const resetContainer = () => {
-    const context = PCore.getContainerUtils().getActiveContainerItemName(
-      `${PCore.getConstants().APP.APP}/primary`
-    );
+    const context = PCore.getContainerUtils().getActiveContainerItemName(`${PCore.getConstants().APP.APP}/primary`);
     containerManger.resetContainers({
       context: 'app',
       name: 'primary',
       containerItems: [context]
     });
   };
+  const { formatDate, getFormattedDate } = useDateTimeFormatter();
 
   async function _rowClick(row: any) {
     const { pzInsKey, pyAssignmentID } = row;
@@ -73,12 +86,13 @@ export default function ClaimsList({ thePConn, data, title, rowClickAction, butt
     if (rowClickAction === 'OpenAssignment') {
       resetContainer();
       const openAssignmentOptions = { containerName: container };
+
       PCore.getMashupApi()
         .openAssignment(pyAssignmentID, target, openAssignmentOptions)
         .then(() => {
           scrollToTop();
         })
-        .catch((err: Error) => console.log('Error : ', err)); // eslint-disable-line no-console
+        .catch((err: Error) => console.log('Error : ', err));
     } else if (rowClickAction === 'OpenCase') {
       const status = await getServiceShutteredStatus();
       if (status) {
@@ -97,10 +111,7 @@ export default function ClaimsList({ thePConn, data, title, rowClickAction, butt
     return JSON.parse(childrenJSON.slice(childrenJSON.indexOf(':') + 1));
   }
 
-  const generateReturnSlip = (
-    e: React.MouseEvent<HTMLAnchorElement, MouseEvent>,
-    perCaseId: any
-  ) => {
+  const generateReturnSlip = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>, perCaseId: any) => {
     e.preventDefault();
 
     const options = {
@@ -119,43 +130,42 @@ export default function ClaimsList({ thePConn, data, title, rowClickAction, butt
       )
       .then(pageData => {
         const myWindow = window.open('');
-        myWindow.document.write(pageData.DocumentContentHTML);
+        if (myWindow) {
+          myWindow.document.write(pageData.DocumentContentHTML);
+        }
       })
       .catch(err => {
-        // eslint-disable-next-line no-console
         console.error(err);
       });
   };
 
   function getClaims() {
-    const claimsData = [];
+    const claimsData: Claim[] = [];
     data.forEach(item => {
-      const claimItem = {
+      const claimItem: Claim = {
         claimRef: item.pyID,
-        dateCreated: DateFormatter.Date(item.pxCreateDateTime, { format: 'DD/MM/YYYY' }),
+        dateCreated: item.pxCreateDateTime,
         dateUpdated: item.pxUpdateDateTime,
         children: [],
         childrenAdded: item.Claim.Child.pyFirstName !== null,
         actionButton: (
           <>
             <Button
-              attributes={{ className: 'govuk-!-margin-top-4 govuk-!-margin-bottom-4' }}
+              attributes={{ className: 'govuk-button ' }}
               variant='secondary'
               onClick={() => {
                 _rowClick(item);
               }}
             >
-              {buttonContent}
+              {buttonContent}{' '}
+              <span className='govuk-visually-hidden'>
+                {' '}
+                {t('CREATED').toLocaleLowerCase()} {getFormattedDate(item.pxCreateDateTime)}
+              </span>
             </Button>
             {item.Claim.ShowPrintSlip && (
               <div className='govuk-body'>
-                <a
-                  className='govuk-link'
-                  href=''
-                  onClick={e => generateReturnSlip(e, item.pzInsKey)}
-                  target='_blank'
-                  rel='noreferrer noopener'
-                >
+                <a className='govuk-link' href='' onClick={e => generateReturnSlip(e, item.pzInsKey)} target='_blank' rel='noreferrer noopener'>
                   {t('VIEW_AND_PRINT_REPLY_SLIP')} {t('OPENS_IN_NEW_TAB')}
                 </a>
               </div>
@@ -168,11 +178,12 @@ export default function ClaimsList({ thePConn, data, title, rowClickAction, butt
 
       if (item.Claim.ChildrenJSON) {
         const additionalChildren = extractChildren(item.Claim.ChildrenJSON);
+
         additionalChildren.forEach(child => {
           const newChild = {
             firstName: child.name,
             lastName: ' ',
-            dob: child.dob ? GBdate(child.dob) : ''
+            dob: child.dob
           };
           claimItem.children.push(newChild);
         });
@@ -180,11 +191,12 @@ export default function ClaimsList({ thePConn, data, title, rowClickAction, butt
         claimItem.children.push({
           firstName: item.Claim.Child.pyFirstName,
           lastName: item.Claim.Child.pyLastName,
-          dob: item.Claim.Child.DateOfBirth ? GBdate(item.Claim.Child.DateOfBirth) : ''
+          dob: item.Claim.Child.DateOfBirth
         });
       }
       claimsData.push(claimItem);
     });
+
     return claimsData;
   }
 
@@ -192,80 +204,52 @@ export default function ClaimsList({ thePConn, data, title, rowClickAction, butt
     setClaims([...getClaims()]);
   }, [data, title]);
 
-  function renderChildDetails(claimItem) {
-    return claimItem.children.map((child, index) => (
-      <dl className='govuk-summary-list' key={child.firstName}>
-        <div className='govuk-summary-list__row govuk-summary-list__row--no-border'>
-          <dt className='govuk-summary-list__key govuk-!-width-one-third govuk-!-padding-bottom-0'>
-            {t('CHILD_NAME')}
-          </dt>
-          <dd className='govuk-summary-list__value govuk-!-width-one-third govuk-!-padding-bottom-0'>
-            {child.firstName} {child.lastName}
-          </dd>
-          <dd className='govuk-summary-list__actions govuk-!-width-one-third govuk-!-padding-bottom-0'>
-            {/* If this is the first entry add the status */}
-            {index === 0 ? (
-              <strong className={`govuk-tag govuk-tag--${claimItem.status.tagColour}`}>
-                {claimItem.status.text}
-              </strong>
-            ) : (
-              <span className='govuk-visually-hidden'>{t('NO_ACTION')}</span>
-            )}
-          </dd>
-        </div>
-        {child.dob && (
-          <div className='govuk-summary-list__row govuk-summary-list__row--no-border'>
-            <dt className='govuk-summary-list__key govuk-!-width-one-third govuk-!-padding-bottom-0'>
-              {t('DATE_OF_BIRTH')}
-            </dt>
-            <dd className='govuk-summary-list__value govuk-!-width-one-third govuk-!-padding-bottom-0'>
-              {child.dob}
-            </dd>
-          </div>
-        )}
-      </dl>
-    ));
-  }
-
   return (
     <>
-      {claims.length !== 0 && <h2 className='govuk-heading-m'>{title}</h2>}
-
+      {claims.length !== 0 && (
+        <Heading headingLevel={2} className={title === 'Child Benefit submitted claims' ? 'govuk-heading-l govuk-!-padding-top-2' : 'govuk-heading-l'}>{title}</Heading>
+      )}
+      {title === t('CLAIMS_IN_PROGRESS') && (<WarningText iconFallbackText={t('GDS_INFO_WARNING')}>{t('EDSTART_PORTAL_WARNING_TEXT')}</WarningText>)}
       {claims.map(claimItem => (
         <React.Fragment key={claimItem.claimRef}>
-          {!caseId?.includes(claimItem.claimRef) &&
-            (claimItem?.status?.text === 'In Progress' ||
-              claimItem?.status?.text === 'Ar Waith') && (
-              <WarningText date={claimItem?.dateUpdated} />
-            )}
+          <Heading headingLevel={3} className='govuk-heading-m'>
+            {t('CLAIM')}
+            <span className='govuk-visually-hidden hmrc-a11y-hiddencopy'>
+              {t('CREATED').toLocaleLowerCase()} {getFormattedDate(claimItem.dateCreated)}
+            </span>
+          </Heading>
 
-          {claimItem.childrenAdded && <h3 className='govuk-heading-m'>{t('CHILDREN_ADDED')}</h3>}
+          <SummaryList.Root key={claimItem.claimRef}>
+            <SummaryList.Row>
+              <SummaryList.Term>{t('CREATED_DATE')}</SummaryList.Term>
+              <SummaryList.Value>{getFormattedDate(claimItem.dateCreated)}</SummaryList.Value>
+            </SummaryList.Row>
 
-          {claimItem.childrenAdded && renderChildDetails(claimItem)}
+            <SummaryList.Row>
+              <SummaryList.Term>{t('LAST_SAVED')}</SummaryList.Term>
+              <SummaryList.Value>{getFormattedDate(claimItem.dateUpdated)}</SummaryList.Value>
+            </SummaryList.Row>
 
-          <dl className='govuk-summary-list'>
-            <div className='govuk-summary-list__row govuk-summary-list__row--no-border'>
-              <dt className='govuk-summary-list__key govuk-!-width-one-third'>
-                {t('CREATED_DATE')}
-              </dt>
-              <dd className='govuk-summary-list__value govuk-!-width-one-third'>
-                {claimItem.dateCreated}
-              </dd>
-              <dd className='govuk-summary-list__actions govuk-!-width-one-third'>
-                {!claimItem.childrenAdded && (
-                  <strong className={`govuk-tag govuk-tag--${claimItem.status.tagColour}`}>
-                    {claimItem.status.text}
-                  </strong>
-                )}
-              </dd>
-            </div>
-          </dl>
+            {claimItem.childrenAdded &&
+              claimItem.children.map((child, index) => (
+                <SummaryList.Row key={`${claimItem.claimRef}-${index}`}>
+                  <SummaryList.Term>{`${t('CHILD')} ${index + 1}`}</SummaryList.Term>
 
+                  <SummaryList.Value>
+                    <>
+                      {child.firstName} {child.lastName}
+                      {child.dob && (
+                        <>
+                          <br />
+                          {`${t('BORN_ON')} ${formatDate(child.dob)}`}
+                        </>
+                      )}
+                    </>
+                  </SummaryList.Value>
+                </SummaryList.Row>
+              ))}
+          </SummaryList.Root>
           {claimItem.actionButton}
-          <hr
-            className='govuk-section-break govuk-section-break--xl govuk-section-break--visible'
-            aria-hidden='true'
-          ></hr>
         </React.Fragment>
       ))}
     </>

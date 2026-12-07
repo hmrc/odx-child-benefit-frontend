@@ -23,21 +23,11 @@ export const getCookie = (cname: string) => {
 
 export const checkCookie = (cname: string) => getCookie(cname);
 
-export const addDeviceIdCookie = async (): Promise<void> => {
-  /* Functionality to set the device id in the header for use in CIP.
-      Device id is unique and will be stored on the user device / browser cookie */
-  const COOKIE_PEGAODXDI = 'pegaodxdi';
-  let deviceID: string = checkCookie(COOKIE_PEGAODXDI);
-  if (!deviceID) {
-    const userSessionDataPage = (await PCore.getDataPageUtils().getPageDataAsync(
-      'D_UserSession',
-      'root'
-    )) as { DeviceId: string };
-
-    deviceID = userSessionDataPage.DeviceId;
-  }
-
-  setCookie(COOKIE_PEGAODXDI, deviceID, 3650);
-  // @ts-ignore
-  PCore.getRestClient().getHeaderProcessor().registerHeader('deviceid', deviceID);
+export const setUserConsentCookie = (consent: boolean) => {
+  const consentData = {
+    version: '2025.1',
+    datetimeSet: new Date().toISOString(),
+    preferences: { GA: consent }
+  };
+  setCookie('userConsent', encodeURIComponent(JSON.stringify(consentData)), 365);
 };

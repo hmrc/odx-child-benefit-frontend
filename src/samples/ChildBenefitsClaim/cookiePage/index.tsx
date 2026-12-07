@@ -1,13 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import AppHeader from '../../../components/AppComponents/AppHeader';
-import AppFooter from '../../../components/AppComponents/AppFooter';
+import PageLayout from '../../../components/AppComponents/PageLayout';
 import CookiePageTable from './CookiePageTable';
 import { scrollToTop } from '../../../components/helpers/utils';
 import MainWrapper from '../../../components/BaseComponents/MainWrapper';
 import { useLocation } from 'react-router-dom';
-import { registerServiceName } from '../../../components/helpers/setPageTitleHelpers';
-import LanguageToggle from '../../../components/AppComponents/LanguageToggle';
+import setPageTitle, { registerServiceName } from '../../../components/helpers/setPageTitleHelpers';
+import { Heading } from 'hmrc-gds-react-components';
 
 const FIND_OUT_MORE_URL = 'https://www.tax.service.gov.uk/help/cookie-details';
 
@@ -19,20 +18,22 @@ export default function CookiePage() {
   const searchParams = new URLSearchParams(location.search);
   const appNameHeader = searchParams.get('appname');
   const serviceNamePageTitle = searchParams.get('serviceNamePageTitle');
-  const serviceParam = searchParams.get('serviceParam');
+  const lang = sessionStorage.getItem('rsdk_locale')?.substring(0, 2) || 'en';
 
-  registerServiceName(t(serviceNamePageTitle));
+  registerServiceName(serviceNamePageTitle);
+
+  useEffect(() => {
+    setPageTitle();
+  }, [lang, t]);
 
   return (
     <>
-      <AppHeader appname={t(appNameHeader)} />
-      <div className='govuk-width-container'>
-        <LanguageToggle />
-        <MainWrapper serviceParam={serviceParam}>
-          <h1 className='govuk-heading-l'>{t('COOKIES')}</h1>
+      <PageLayout appname={t(appNameHeader)}>
+        <MainWrapper>
+          <Heading className="govuk-heading-l" headingLevel={1}>{t('COOKIES')}</Heading>
           <p className='govuk-body'>{t('COOKIES_PAGE_P1')}</p>
           <p className='govuk-body'>{t('COOKIES_PAGE_P2')}</p>
-          <h2 className='govuk-heading-m'>{t('ESSENTIAL_COOKIES')}</h2>
+          <Heading className="govuk-heading-m" headingLevel={2}>{t('ESSENTIAL_COOKIES')}</Heading>
           <p className='govuk-body'>{t('ESSENTIAL_COOKIES_P1')}</p>
           <CookiePageTable />
           <p className='govuk-body'>
@@ -41,8 +42,7 @@ export default function CookiePage() {
             </a>
           </p>
         </MainWrapper>
-      </div>
-      <AppFooter />
+      </PageLayout>
     </>
   );
 }

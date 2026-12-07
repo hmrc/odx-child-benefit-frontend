@@ -1,28 +1,27 @@
 import checkAuthAndRedirectIfTens from './checkAuthAndRedirectIfTens';
+import { logout } from '@pega/auth/lib/sdk-auth-manager';
+
+jest.mock('@pega/auth/lib/sdk-auth-manager', () => ({
+  logout: jest.fn()
+}));
 
 describe('checkAuthAndRedirectIfTens', () => {
-  const mockGetPageDataAsync = jest.fn();
-  const mockRedirect = jest.fn();
 
-  const currentPageURL = 'www.currentPageUrl.com';
+  const mockGetPageDataAsync = jest.fn();
 
   beforeEach(() => {
-    // Mocking PCore.getDataPageUtils().getPageDataAsync
+    // Mock PCore.getDataPageUtils().getPageDataAsync
     (window as any).PCore = {
       getDataPageUtils: jest.fn(() => ({
         getPageDataAsync: mockGetPageDataAsync
       }))
     };
 
-    // Mocking window.location.replace
-    Object.defineProperty(window, 'location', {
-      value: { replace: mockRedirect, href: currentPageURL },
-      writable: true
-    });
   });
 
   afterEach(() => {
-    jest.clearAllMocks(); // Clear mocks after each test
+    jest.clearAllMocks();
+    jest.restoreAllMocks();
   });
 
   describe('Tens check carried out', () => {
@@ -34,9 +33,7 @@ describe('checkAuthAndRedirectIfTens', () => {
 
       const result = await checkAuthAndRedirectIfTens();
 
-      expect(mockRedirect).toHaveBeenCalledWith(
-        `https://www.tax.service.gov.uk/protect-tax-info?redirectUrl=${currentPageURL}`
-      );
+      expect(logout).toHaveBeenCalled();
       expect(result).toBe(true);
     });
   });
@@ -50,7 +47,7 @@ describe('checkAuthAndRedirectIfTens', () => {
 
       const result = await checkAuthAndRedirectIfTens();
 
-      expect(mockRedirect).not.toHaveBeenCalled();
+      expect(logout).not.toHaveBeenCalled();
       expect(result).toBe(false);
     });
 
@@ -61,7 +58,7 @@ describe('checkAuthAndRedirectIfTens', () => {
 
       const result = await checkAuthAndRedirectIfTens();
 
-      expect(mockRedirect).not.toHaveBeenCalled();
+      expect(logout).not.toHaveBeenCalled();
       expect(result).toBe(false);
     });
 
@@ -72,7 +69,7 @@ describe('checkAuthAndRedirectIfTens', () => {
 
       const result = await checkAuthAndRedirectIfTens();
 
-      expect(mockRedirect).not.toHaveBeenCalled();
+      expect(logout).not.toHaveBeenCalled();
       expect(result).toBe(false);
     });
   });

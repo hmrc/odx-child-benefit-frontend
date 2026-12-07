@@ -2,7 +2,7 @@ import { withKnobs } from '@storybook/addon-knobs';
 
 import HmrcOdxGdsInfoPanel from './index.tsx';
 
-import operatorDetails, { pyReviewRaw } from './mock.stories';
+import operatorDetails, { pyReviewRaw } from './mock';
 
 export default {
   title: 'HmrcOdxGdsInfoPanel',

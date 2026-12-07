@@ -11,9 +11,9 @@ interface HmrcOdxGdsTaskListProps extends PConnProps {}
 export default function HmrcOdxGdsTaskList(props: HmrcOdxGdsTaskListProps) {
   const { getPConnect } = props;
 
-  let globalTaskList = [];
+  let globalTaskList: any[] = [];
   const { t } = useTranslation();
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -37,7 +37,7 @@ export default function HmrcOdxGdsTaskList(props: HmrcOdxGdsTaskListProps) {
         }
 
         setData(caseTaskList);
-      } catch (error) {
+      } catch {
         // Handle error
         return []; // or throw error based on your requirement
       } finally {
@@ -45,6 +45,10 @@ export default function HmrcOdxGdsTaskList(props: HmrcOdxGdsTaskListProps) {
         setLoading(false);
       }
     };
+
+
+
+
 
     // Example of how to use the async function
     fetchTaskList();

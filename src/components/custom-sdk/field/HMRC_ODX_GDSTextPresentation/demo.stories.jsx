@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import HmrcOdxGdsTextPresentation from './index.tsx';
 import { withKnobs } from '@storybook/addon-knobs';
-import { configProps, fieldMetadata } from './mock.stories';
+import { configProps, fieldMetadata } from './mock';
 
 export default {
   title: 'HmrcOdxGdsTextPresentation',
@@ -10,6 +10,41 @@ export default {
 };
 
 export const BaseHmrcOdxGdsTextPresentation = () => {
+  if (!window.PCore) {
+    window.PCore = {};
+  }
+
+  window.PCore.getStoreValue = () => {
+    return true;
+  };
+
+  window.PCore.getConstants = () => {
+    return {
+      APP: {
+        APP: 'HmrcOdxGdsTextPresentation'
+      }
+    };
+  };
+
+  window.PCore.getFormUtils = () => {
+    return {
+      getEditableFields: () => {
+        return [{ name: 'HmrcOdxGdsTextPresentation' }];
+      }
+    };
+  };
+
+  window.PCore.getContainerUtils = () => {
+    return {
+      getActiveContainerItemName: () => {
+        return 'HmrcOdxGdsTextPresentation';
+      },
+      getActiveContainerItemContext: () => {
+        return 'HmrcOdxGdsTextPresentation';
+      }
+    };
+  };
+
   const [value, setValue] = useState(configProps.value);
 
   const props = {

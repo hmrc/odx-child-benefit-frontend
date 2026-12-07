@@ -8,7 +8,6 @@ function closeContainer(containerName, skipDirtyCheck) {
   try {
     closeContainerItem(containerName, { skipDirtyCheck });
   } catch (e) {
-    // eslint-disable-next-line
     console.error(`Error occured while attempting to close container ${containerName} - ${e}`);
   }
 }

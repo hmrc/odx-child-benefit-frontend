@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import setPageTitle from '../../../helpers/setPageTitleHelpers';
+import { Heading } from 'hmrc-gds-react-components';
 
 interface PaymentHistoryNextPaymentProps {
   paymentAvailable: boolean;
@@ -10,11 +12,15 @@ const PaymentHistoryNextPayment: React.FC<PaymentHistoryNextPaymentProps> = ({
 }) => {
   const { t } = useTranslation();
 
+  useEffect(() => {
+    setPageTitle();
+  }, []);
+
   return (
     <>
       {paymentAvailable ? (
         <div data-test-id='next-payment-info-div'>
-          <h2 className='govuk-heading-m'>{t('PAYMENT_HISTORY_NEXT_PAYMENT_TITLE')}</h2>
+          <Heading className="govuk-heading-m" headingLevel={2}>{t('PAYMENT_HISTORY_NEXT_PAYMENT_TITLE')}</Heading>
           <p className='govuk-body'>{t('PAYMENT_HISTORY_NEXT_PAYMENT_P1')}</p>
           <p className='govuk-body'>
             {t('PAYMENT_HISTORY_NEXT_PAYMENT_P2')}

@@ -40,7 +40,7 @@ const _DateErrorFormatter = (message, propertyName) => {
         ?.getMetadata()
         ?.config?.label?.split('@L ')
         .pop();
-      langLabelKey = langLabelKey?.replace(' ', '_')?.toUpperCase();
+      langLabelKey = propertyName?.replace(' ', '_')?.toUpperCase();
       missingPartErrorMessage = i18n.t(`${langLabelKey}_MUST_INCLUDE${missingPartMessage}`);
       invalidDateErrorMsgByField = i18n.t(`${langLabelKey}_MUST_BE_A_REAL_DATE`);
     }

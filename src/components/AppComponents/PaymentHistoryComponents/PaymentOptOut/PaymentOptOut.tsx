@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import setPageTitle from '../../../helpers/setPageTitleHelpers';
 
 interface PaymentOptOutProps {
   paymentListAvailable: boolean;
@@ -7,6 +8,10 @@ interface PaymentOptOutProps {
 
 const PaymentOptOut: React.FC<PaymentOptOutProps> = ({ paymentListAvailable }) => {
   const { t } = useTranslation();
+
+  useEffect(() => {
+    setPageTitle();
+  }, []);
 
   return (
     <>

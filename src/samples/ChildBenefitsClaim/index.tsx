@@ -1,5 +1,4 @@
-import React, { useState, useEffect, Dispatch, SetStateAction } from 'react';
-import { render } from 'react-dom';
+import React, { useState, useEffect, Dispatch, SetStateAction, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import StoreContext from '@pega/react-sdk-components/lib/bridge/Context/StoreContext';
@@ -13,10 +12,7 @@ import {
 } from '@pega/auth/lib/sdk-auth-manager';
 
 import { compareSdkPCoreVersions } from '@pega/react-sdk-components/lib/components/helpers/versionHelpers';
-import AppHeader from '../../components/AppComponents/AppHeader';
-import AppFooter from '../../components/AppComponents/AppFooter';
-import LogoutPopup from '../../components/AppComponents/LogoutPopup';
-import LanguageToggle from '../../components/AppComponents/LanguageToggle';
+import PageLayout from '../../components/AppComponents/PageLayout';
 
 import StartPage from './StartPage';
 import ConfirmationPage from './ConfirmationPage';
@@ -29,17 +25,22 @@ import ServiceNotAvailable from '../../components/AppComponents/ServiceNotAvaila
 import { getSdkComponentMap } from '@pega/react-sdk-components/lib/bridge/helpers/sdk_component_map';
 import localSdkComponentMap from '../../../sdk-local-component-map';
 import ShutterServicePage from '../../components/AppComponents/ShutterService/ShutterServicePage';
-import { getServiceShutteredStatus, triggerLogout } from '../../components/helpers/utils';
+import {
+  getServiceShutteredStatus,
+  triggerLogout,
+  getResearchBannerSignupLink
+} from '../../components/helpers/utils';
 import checkAuthAndRedirectIfTens from '../../components/helpers/checkAuthAndRedirectIfTens';
 import C11nEnv from '@pega/pcore-pconnect-typedefs/interpreter/c11n-env';
 import { loadBundles } from '../../components/helpers/languageToggleHelper';
-import { addDeviceIdCookie } from '../../components/helpers/cookie';
-import useAppLanguageToggle from '../../components/helpers/hooks/useAppLanguageToggle';
 import useHeartbeat from '../../components/helpers/hooks/useHeartbeat';
 import {
   initTimeout,
   staySignedIn
 } from '../../components/AppComponents/TimeoutPopup/timeOutUtils';
+import LoadingWrapper from '../../components/AppComponents/LoadingSpinner/LoadingWrapper';
+import useResetFocus from '../../components/helpers/hooks/resetFocus';
+import { createRoot } from 'react-dom/client';
 
 declare const myLoadMashup: any;
 declare const PCore: any;
@@ -69,7 +70,6 @@ export default function ChildBenefitsClaim() {
   const [bShowResolutionScreen, setShowResolutionScreen] = useState(false);
   const [loadingsubmittedClaims, setLoadingSubmittedClaims] = useState(true);
   const [loadinginProgressClaims, setLoadingInProgressClaims] = useState(true);
-  const [showSignoutModal, setShowSignoutModal] = useState(false);
   const [showTimeoutModal, setShowTimeoutModal] = useState(false);
   const [serviceNotAvailable, setServiceNotAvailable] = useState(false);
   const [shutterServicePage, setShutterServicePage] = useState(false);
@@ -78,9 +78,11 @@ export default function ChildBenefitsClaim() {
   const [assignmentPConn, setAssignmentPConn] = useState(null);
   const [isCreateCaseBlocked, setIsCreateCaseBlocked] = useState(false);
   const [rootProps, setRootProps] = useState({});
+  const [pageContentReady, setPageContentReady] = useState(false);
+  const rootRef = useRef<any>(null);
 
-  useAppLanguageToggle(['HMRC-CHB-WORK-CLAIM!CASE!CLAIM']);
   useHeartbeat(setShowTimeoutModal);
+  useResetFocus([showStartPage, showUserPortal, bShowPega, bShowResolutionScreen]);
 
   const navigate = useNavigate();
 
@@ -117,9 +119,9 @@ export default function ChildBenefitsClaim() {
     setShowResolutionScreen(true);
   }
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   let operatorId = '';
-  const serviceName = t('CLAIM_CHILD_BENEFIT');
+  const serviceName = 'CLAIM_CHILD_BENEFIT';
   registerServiceName(serviceName);
 
   useEffect(() => {
@@ -163,6 +165,7 @@ export default function ChildBenefitsClaim() {
       mainRedirect: true
     });
   }
+
   useEffect(() => {
     if (submittedClaims[0]?.HideBeginClaimSubmitted === true) {
       setBeginNewClaimButtonForSubmittedClaims(true);
@@ -197,6 +200,7 @@ export default function ChildBenefitsClaim() {
       setIsCreateCaseBlocked(true);
       createCase();
       sessionStorage.setItem('assignmentFinishedFlag', 'false');
+      sessionStorage.setItem('isAnsSaved', 'true');
     }
   }
 
@@ -206,6 +210,7 @@ export default function ChildBenefitsClaim() {
     displayStartPage();
     setIsCreateCaseBlocked(false);
   }
+
   function returnToPortalPage() {
     staySignedInFunction(setShowTimeoutModal);
     setServiceNotAvailable(false);
@@ -216,6 +221,7 @@ export default function ChildBenefitsClaim() {
       { skipDirtyCheck: true }
     );
   }
+
   function getClaimsCaseID() {
     const context = PCore.getContainerUtils().getActiveContainerItemName(
       `${PCore.getConstants().APP.APP}/primary`
@@ -223,6 +229,7 @@ export default function ChildBenefitsClaim() {
     const caseID = PCore.getStoreValue('.ID', 'caseInfo', context);
     setCaseId(caseID);
   }
+
   function assignmentFinished() {
     getClaimsCaseID();
     if (!bShowResolutionScreen) {
@@ -290,15 +297,16 @@ export default function ChildBenefitsClaim() {
       } else if (!status && assignmentPConn !== null) {
         displayUserPortal();
       }
+      return status;
     } catch (error) {
       // Handle error appropriately, e.g., log it or show a notification
-      console.error('Error setting shutter status:', error); // eslint-disable-line
+      console.error('Error setting shutter status:', error);
+      return false;
     }
   }
 
   // Function to force re-render the pega Root component
   const forceRefreshRootComponent = () => {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define
     renderRootComponent(rootProps);
   };
 
@@ -384,9 +392,6 @@ export default function ChildBenefitsClaim() {
       PCore.getConstants().PUB_SUB_EVENTS.CASE_EVENTS.ASSIGNMENT_OPENED,
       () => {
         displayPega();
-        setTimeout(() => {
-          PCore.getPubSubUtils().publish('callLocalActionSilently', {});
-        }, 1000);
       },
       'continueAssignment'
     );
@@ -499,9 +504,17 @@ export default function ChildBenefitsClaim() {
     const theComponent = (
       <Component portalTarget={portalTarget} styleSheetTarget={styleSheetTarget} {...props} />
     );
+    if (!target) {
+      return;
+    }
+
+    if (!rootRef.current) {
+      rootRef.current = createRoot(target);
+    }
+    const root = rootRef.current;
 
     // Initial render of component passed in (which should be a RootContainer)
-    render(<React.Fragment>{theComponent}</React.Fragment>, target);
+    root.render(<React.Fragment>{theComponent}</React.Fragment>);
   }
 
   /**
@@ -523,14 +536,12 @@ export default function ChildBenefitsClaim() {
       PCore.getStore().subscribe(() => staySignedInFunction(setShowTimeoutModal, false));
       initTimeout(setShowTimeoutModal, false, true, false);
 
-      PCore.getEnvironmentInfo().setLocale(sessionStorage.getItem('rsdk_locale') || 'en_GB');
+      PCore.getEnvironmentInfo().setLocale(sessionStorage.getItem('rsdk_locale') || 'en');
 
       setRootProps(renderObj);
       renderRootComponent(renderObj);
 
       operatorId = PCore.getEnvironmentInfo().getOperatorIdentifier();
-
-      await addDeviceIdCookie();
 
       setLoadingSubmittedClaims(true);
       PCore.getDataPageUtils()
@@ -543,13 +554,16 @@ export default function ChildBenefitsClaim() {
     });
 
     // Initialize the SdkComponentMap (local and pega-provided)
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     getSdkComponentMap(localSdkComponentMap).then((theComponentMap: any) => {
-      // eslint-disable-next-line no-console
       console.log(`SdkComponentMap initialized`);
     });
 
-    setShutterStatus();
+    const isShuttered = await setShutterStatus();
+    if (isShuttered) {
+      setPageContentReady(true);
+      return;
+    }
 
     // load the Mashup and handle the onPCoreEntry response that establishes the
     //  top level Pega root element (likely a RootContainer)
@@ -557,13 +571,20 @@ export default function ChildBenefitsClaim() {
     myLoadMashup('pega-root', false); // this is defined in bootstrap shell that's been loaded already
 
     // Preloading bundles for language toggle
-    await loadBundles(sessionStorage.getItem('rsdk_locale') || 'en_GB');
+    await loadBundles();
+
+
+    // Set the initial page content ready state to true
+    setPageContentReady(true);
   }
 
   // One time (initialization) subscriptions and related unsubscribe
 
+
+
   useEffect(() => {
     getSdkConfig().then(sdkConfig => {
+
       const sdkConfigAuth = sdkConfig.authConfig;
       if (!sdkConfigAuth.mashupClientId && sdkConfigAuth.customAuthType === 'Basic') {
         // Service package to use custom auth with Basic
@@ -630,13 +651,10 @@ export default function ChildBenefitsClaim() {
     };
   }, []);
 
+
+
   function handleSignout() {
-    const isMidClaimsJourney: boolean = bShowPega;
-    if (isMidClaimsJourney) {
-      setShowSignoutModal(true);
-    } else {
-      triggerLogout();
-    }
+    triggerLogout(false);
   }
 
   const checkShuttered = (status: boolean) => {
@@ -651,43 +669,51 @@ export default function ChildBenefitsClaim() {
         <div id='pega-part-of-page'>
           <div id='pega-root'></div>
         </div>
-        {showStartPage && (
-          <StartPage
-            onStart={startNow}
-            onBack={displayUserPortal}
-            isStartButtonDisabled={isCreateCaseBlocked}
-          />
-        )}
-        {showUserPortal && (
-          <UserPortal
-            beginClaim={beginClaim}
-            showPortalBanner={showPortalBanner}
-            beginNewClaimButtonForSubmittedClaims={beginNewClaimButtonForSubmittedClaims}
-            beginNewClaimButtonForInProgressClaims={beginNewClaimButtonForInProgressClaims}
-          >
-            {!loadinginProgressClaims && inprogressClaims.length !== 0 && (
-              <ClaimsList
-                thePConn={pConn}
-                data={inprogressClaims}
-                title={t('CLAIMS_IN_PROGRESS')}
-                rowClickAction='OpenAssignment'
-                buttonContent={t('CONTINUE_CLAIM')}
-                caseId={caseId}
+        <LoadingWrapper
+          pageIsLoading={!pageContentReady}
+          spinnerProps={{ bottomText: t('LOADING'), size: '30px', label: t('LOADING') }}
+        >
+          <>
+            {showStartPage && (
+              <StartPage
+                onStart={startNow}
+                onBack={displayUserPortal}
+                isStartButtonDisabled={isCreateCaseBlocked}
               />
             )}
+            {showUserPortal && (
+              <UserPortal
+                beginClaim={beginClaim}
+                showPortalBanner={showPortalBanner}
+                beginNewClaimButtonForSubmittedClaims={beginNewClaimButtonForSubmittedClaims}
+                beginNewClaimButtonForInProgressClaims={beginNewClaimButtonForInProgressClaims}
 
-            {!loadingsubmittedClaims && submittedClaims.length !== 0 && (
-              <ClaimsList
-                thePConn={pConn}
-                data={submittedClaims}
-                title={t('SUBMITTED_CLAIMS')}
-                rowClickAction='OpenCase'
-                buttonContent={t('VIEW_CLAIM')}
-                checkShuttered={checkShuttered}
-              />
+              >
+                {!loadinginProgressClaims && inprogressClaims.length !== 0 && (
+                  <ClaimsList
+                    thePConn={pConn}
+                    data={inprogressClaims}
+                    title={t('CLAIMS_IN_PROGRESS')}
+                    rowClickAction='OpenAssignment'
+                    buttonContent={t('CONTINUE_CLAIM')}
+                    caseId={caseId}
+                  />
+                )}
+
+                {!loadingsubmittedClaims && submittedClaims.length !== 0 && (
+                  <ClaimsList
+                    thePConn={pConn}
+                    data={submittedClaims}
+                    title={t('SUBMITTED_CLAIMS')}
+                    rowClickAction='OpenCase'
+                    buttonContent={t('VIEW_CLAIM')}
+                    checkShuttered={checkShuttered}
+                  />
+                )}
+              </UserPortal>
             )}
-          </UserPortal>
-        )}
+          </>
+        </LoadingWrapper>
       </>
     );
   };
@@ -697,33 +723,31 @@ export default function ChildBenefitsClaim() {
       <TimeoutPopup
         show={showTimeoutModal}
         staySignedinHandler={() => staySignedInFunction(setShowTimeoutModal)}
-        signoutHandler={() => triggerLogout()}
+        signoutHandler={handleSignout}
         isAuthorised
       />
 
-      <AppHeader
+      <PageLayout
         handleSignout={handleSignout}
         appname={t('CLAIM_CHILD_BENEFIT')}
         serviceLink={window.location.href}
-      />
-      <div className='govuk-width-container'>
-        <LanguageToggle />
-        {serviceNotAvailable ? (
-          <ServiceNotAvailable returnToPortalPage={returnToPortalPage} />
-        ) : (
-          renderContent()
-        )}
+        researchBannerSignupLink={
+          bShowResolutionScreen
+            ? getResearchBannerSignupLink('BannerList_HMRC_Child_benefit_16_19', i18n.language)
+            : ''
+        }
+      >
+        <>
+          {serviceNotAvailable ? (
+            <ServiceNotAvailable returnToPortalPage={returnToPortalPage} />
+          ) : (
+            renderContent()
+          )}
 
-        {bShowResolutionScreen && <ConfirmationPage caseId={caseId} isUnAuth={false} />}
-      </div>
+          {bShowResolutionScreen && <ConfirmationPage caseId={caseId} isUnAuth={false} />}
 
-      <LogoutPopup
-        show={showSignoutModal && !showTimeoutModal}
-        hideModal={() => setShowSignoutModal(false)}
-        handleSignoutModal={triggerLogout}
-        handleStaySignIn={() => staySignedInFunction(setShowSignoutModal)}
-      />
-      <AppFooter />
+        </>
+      </PageLayout>
     </>
   );
 }

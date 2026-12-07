@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { PConnFieldProps } from '@pega/react-sdk-components/lib/types/PConnProps';
 import { useTranslation } from 'react-i18next';
+import { SummaryList, VisuallyHidden } from 'hmrc-gds-react-components';
 
 interface HmrcOdxTestProps extends PConnFieldProps {
   // If any, enter additional props that only exist on this componentName
@@ -17,32 +18,20 @@ interface HmrcOdxTestProps extends PConnFieldProps {
 // any default values in config.pros should be set in defaultProps at bottom of this file
 export default function GDSCheckAnswers(props: HmrcOdxTestProps) {
   const COMMA_DELIMITED_FIELD = 'CSV';
-  const {
-    label,
-    value,
-    name,
-    stepId,
-    hiddenText,
-    getPConnect,
-    placeholder,
-    helperText,
-    emptyValue,
-    fieldId
-  } = props;
+  const { label, value = '', name, stepId, hiddenText, getPConnect, placeholder, helperText, emptyValue, fieldId } = props;
   const [formattedValue, setFormattedValue] = useState<string | string[]>(value);
   const pConn = getPConnect();
   const actions = pConn.getActionsApi();
   const containerItemID = pConn.getContextName();
   const { t } = useTranslation();
   let isCSV = false;
-
   if (name && name.includes(COMMA_DELIMITED_FIELD) && value.includes(',')) {
     isCSV = true;
   }
 
   useEffect(() => {
     if (name && name.includes(COMMA_DELIMITED_FIELD) && value.includes(',')) {
-      const formatValue = value.split(',').map((item: string) => item.trim());
+      const formatValue: string[] = value.split(',').map((item: string) => item.trim());
       setFormattedValue(formatValue);
     }
   }, []);
@@ -52,21 +41,15 @@ export default function GDSCheckAnswers(props: HmrcOdxTestProps) {
     navigateToStepPromise
       .then(() => {
         //  navigate to step success handling
-        console.log('navigation successful'); // eslint-disable-line
+        console.log('navigation successful'); 
       })
       .catch(error => {
         // navigate to step failure handling
-        // eslint-disable-next-line no-console
         console.log('Change link Navigation failed', error);
       });
   };
 
-  const isValueNotBlank =
-    !!value &&
-    value !== ' ' &&
-    formattedValue !== 'Invalid Date' &&
-    value?.length > 0 &&
-    !value?.includes(',,');
+  const isValueNotBlank = !!value && value !== ' ' && formattedValue !== 'Invalid Date' && value?.length > 0 && !value?.includes(',,');
 
   const formattedValueOrValue = formattedValue || value;
   const placeholderOrHelperText = placeholder || helperText;
@@ -81,30 +64,34 @@ export default function GDSCheckAnswers(props: HmrcOdxTestProps) {
     );
 
   return (
-    <div className='govuk-summary-list__row'>
-      <dt className='govuk-summary-list__key'>{label}</dt>
-      <dd className='govuk-summary-list__value' data-empty-value={emptyValue} data-is-csv={isCSV}>
-        {isValueNotBlank && Array.isArray(formattedValue) ? (
-          <>
-            {formattedValue.map(item => (
-              <React.Fragment key={fieldId}>
-                {item}
-                <br />
-              </React.Fragment>
-            ))}
-          </>
-        ) : (
-          renderCYAValue()
+    <SummaryList.Root>
+      <SummaryList.Row>
+        <SummaryList.Term>{label}</SummaryList.Term>
+
+        <SummaryList.Value data-empty-value={emptyValue} data-is-csv={String(isCSV)}>
+          {isValueNotBlank && Array.isArray(formattedValue) ? (
+            <>
+              {formattedValue.map(item => (
+                <React.Fragment key={fieldId}>
+                  {item}
+                  <br />
+                </React.Fragment>
+              ))}
+            </>
+          ) : (
+            renderCYAValue()
+          )}
+        </SummaryList.Value>
+
+        {(isValueNotBlank || emptyValue) && (
+          <SummaryList.Actions>
+            <SummaryList.ActionLink href='#' onClick={handleOnClick} data-step-id={stepId}>
+              {t('GDS_ACTION_CHANGE')}
+              <VisuallyHidden> {hiddenText || label}</VisuallyHidden>
+            </SummaryList.ActionLink>
+          </SummaryList.Actions>
         )}
-      </dd>
-      {(isValueNotBlank || emptyValue) && (
-        <dd className='govuk-summary-list__actions'>
-          <a href='#' className='govuk-link' onClick={handleOnClick} data-step-id={stepId}>
-            {t('GDS_ACTION_CHANGE')}
-            <span className='govuk-visually-hidden'> {hiddenText || label}</span>
-          </a>
-        </dd>
-      )}
-    </div>
+      </SummaryList.Row>
+    </SummaryList.Root>
   );
 }

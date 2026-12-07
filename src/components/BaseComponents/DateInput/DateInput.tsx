@@ -19,38 +19,31 @@ export default function DateInput(props) {
   } = props;
   let { errorProps } = props;
   const { t } = useTranslation();
-
   if (!errorProps) {
     errorProps = {};
     if (!errorProps.specificError) {
       errorProps.specificError = { day: true, month: true, year: true };
     }
   }
-
   const inputClasses = `govuk-input ${inputProps.className ? inputProps.className : ''}`.trim();
   const widthClass = (width: number) => {
     return `govuk-input--width-${width}`;
   };
-
   const errorClass = (targetOfError: boolean) => {
     if (errorText) {
       return `${targetOfError ? 'govuk-input--error' : null}`;
     }
   };
-
   // NOTE - Calculating outside of JSX incase of future translation requirements
   const dayLabel = t('DAY');
   const monthLabel = t('MONTH');
   const yearLabel = t('YEAR');
-
   // TODO - Investigate if possible to set error class per input depending on error message (e.g. if only year is missing, only error style year input)
-
   const describedbyIds =
     `${hintText ? makeHintId(name) : ''} ${errorText ? makeErrorId(name) : ''}`.trim();
   if (describedbyIds.length !== 0) {
     inputProps['aria-describedby'] = describedbyIds;
   }
-
   let acDay = '';
   let acMonth = '';
   let acYear = '';
@@ -59,15 +52,19 @@ export default function DateInput(props) {
     acMonth = 'bday-month';
     acYear = 'bday-year';
   }
-
+  if (autoComplete === 'day') {
+    acDay = 'day-day';
+    acMonth = 'day-month';
+    acYear = 'day-year';
+  }
   const extraProps = { testProps: { 'data-test-id': testId } };
-
   return (
     <FieldSet {...props} fieldsetElementProps={{ role: 'group' }} {...extraProps}>
       <div className='govuk-date-input' id={name}>
         <div className='govuk-date-input__item'>
           <FormGroup
             name={`${name}-day`}
+            fieldId={`${name}-day`}
             label={dayLabel}
             labelIsHeading={false}
             extraLabelClasses='govuk-date-input__label'
@@ -92,6 +89,7 @@ export default function DateInput(props) {
         <div className='govuk-date-input__item'>
           <FormGroup
             name={`${name}-month`}
+            fieldId={`${name}-month`}
             label={monthLabel}
             labelIsHeading={false}
             extraLabelClasses='govuk-date-input__label'
@@ -116,6 +114,7 @@ export default function DateInput(props) {
         <div className='govuk-date-input__item'>
           <FormGroup
             name={`${name}-year`}
+            fieldId={`${name}-year`}
             label={yearLabel}
             labelIsHeading={false}
             extraLabelClasses='govuk-date-input__label'
@@ -141,7 +140,6 @@ export default function DateInput(props) {
     </FieldSet>
   );
 }
-
 DateInput.propTypes = {
   ...FieldSet.propTypes,
   name: PropTypes.string,

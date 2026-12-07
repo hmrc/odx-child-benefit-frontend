@@ -3,7 +3,7 @@ import { createContext } from 'react';
 export interface AppContextValues {
   appBacklinkProps?: {
     appBacklinkAction?: Function | null;
-    appBacklinkText?: String | null;
+    appBacklinkText?: string | null;
   };
   showLanguageToggle?: boolean;
 }

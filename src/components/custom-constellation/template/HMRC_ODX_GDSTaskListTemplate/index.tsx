@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  Grid,
-  Text,
-  SummaryList,
-  Status,
-  withConfiguration,
-  Button
-} from '@pega/cosmos-react-core';
+import { Grid, Text, SummaryList, Status, withConfiguration, Button } from '@pega/cosmos-react-core';
 import type { PConnProps } from '@pega/react-sdk-components/lib/types/PConnProps';
 import StyledHmrcOdxGdsTaskListTemplateWrapper from './styles';
 
@@ -37,8 +30,10 @@ function HmrcOdxGdsTaskListTemplate(props: HmrcOdxGdsTaskListTemplateProps) {
   });
 
   const handleOnClick = (section: string) => {
-    getPConnect().setValue('.SelectedTask', section, '', false);
-    getPConnect().getActionsApi().finishAssignment(context);
+    const pConn = getPConnect();
+    const actions = pConn.getActionsApi();
+    actions.updateFieldValue('.SelectedTask', section);
+    actions.finishAssignment(context);
   };
 
   const itemsToRender = data.map(item => {
@@ -83,15 +78,10 @@ function HmrcOdxGdsTaskListTemplate(props: HmrcOdxGdsTaskListTemplateProps) {
           noItemsText='No items'
         ></SummaryList>
         {completedSections === totalSections ? (
-          <Button
-            variant='primary'
-            compact={false}
-            onClick={() => handleOnClick(caseType === 'Auth' ? 'Save And Continue' : 'Continue')}
-          >
+          <Button variant='primary' compact={false} onClick={() => handleOnClick(caseType === 'Auth' ? 'Save And Continue' : 'Continue')}>
             {caseType === 'Auth' ? 'Save And Continue' : 'Continue'}
           </Button>
         ) : (
-          // eslint-disable-next-line react/jsx-no-useless-fragment
           <></>
         )}
       </div>

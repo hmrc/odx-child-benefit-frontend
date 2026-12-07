@@ -99,7 +99,6 @@ export const FlowContainer = props => {
 
     const childCases = ourPConn.getValue(pCoreConstants.CASE_INFO.CHILD_ASSIGNMENTS);
 
-    // eslint-disable-next-line sonarjs/prefer-single-boolean-return
     if (childCases && childCases.length > 0) {
       return true;
     }
@@ -175,7 +174,7 @@ export const FlowContainer = props => {
 
   const caseId = thePConn.getCaseSummary().content.pyID;
   const urgency = getPConnect().getCaseSummary().assignments
-    ? getPConnect().getCaseSummary().assignments?.[0].urgency
+    ? getPConnect().getCaseSummary().assignments?.[0]?.urgency
     : '';
   const operatorInitials = Utils.getInitials(PCore.getEnvironmentInfo().getOperatorName());
   let instructionText = thePConn.getCaseSummary()?.assignments?.[0]?.instructions;
@@ -228,11 +227,8 @@ FlowContainer.defaultProps = {
 };
 
 FlowContainer.propTypes = {
-  // eslint-disable-next-line react/no-unused-prop-types
   children: PropTypes.node,
   getPConnect: PropTypes.func,
-  // eslint-disable-next-line react/no-unused-prop-types
   name: PropTypes.string,
-  // eslint-disable-next-line react/no-unused-prop-types
   pageMessages: PropTypes.arrayOf(PropTypes.any)
 };

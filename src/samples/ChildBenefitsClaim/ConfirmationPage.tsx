@@ -6,6 +6,7 @@ import setPageTitle from '../../components/helpers/setPageTitleHelpers';
 import useServiceShuttered from '../../components/helpers/hooks/useServiceShuttered';
 import ShutterServicePage from '../../components/AppComponents/ShutterService/ShutterServicePage';
 import { formatter } from '../../components/override-sdk/template/DefaultForm/DefaultFormUtils';
+import { Heading } from 'hmrc-gds-react-components';
 
 declare const PCore: any;
 
@@ -104,7 +105,6 @@ const ConfirmationPage = ({
         }
       })
       .catch(err => {
-        // eslint-disable-next-line no-console
         console.error(err);
       });
 
@@ -114,7 +114,7 @@ const ConfirmationPage = ({
         'root',
         {
           DocumentID: docIDForReturnSlip,
-          Locale: locale,
+          Locale: lang,
           CaseID: caseId || sessionStorage.getItem('caseRefId')
         },
         options
@@ -123,7 +123,6 @@ const ConfirmationPage = ({
         setReturnSlipContent(pageData.DocumentContentHTML);
       })
       .catch(err => {
-        // eslint-disable-next-line no-console
         console.error(err);
       })
       .finally(() => {
@@ -139,7 +138,7 @@ const ConfirmationPage = ({
           );
         }, 2500);
       });
-  }, []);
+  }, [lang]);
 
   const generateReturnSlip = e => {
     e.preventDefault();
@@ -162,11 +161,35 @@ const ConfirmationPage = ({
     );
   };
 
+  const getNameChangeInstructionsContent = () => {
+    return (
+      !isUnAuth && (
+        <>
+          <hr className='govuk-section-break govuk-section-break--m'></hr>
+          <Heading className="govuk-heading-m" headingLevel={2}>{t('TELL_US_ABOUT_A_NAME_CHANGE')}</Heading>
+          <p className='govuk-body'>
+            {t('IF_YOUR_NAME_IS_INCORRECT_YOU_CAN')}
+            <a
+              id='homepage'
+              className='govuk-link govuk-link--no-visited-state'
+              href='https://www.tax.service.gov.uk/digital-forms/form/notification-of-a-change-in-personal-details/draft/guide'
+            >
+              {t('TELL_HMRC_YOUR_NAME_HAS_CHANGED')}
+            </a>
+            .
+          </p>
+          <p className='govuk-body'>{t('PLEASE_NOTE_YOU_MAY_STILL_GET_CHILD_BENEFIT')}</p>
+          <hr className='govuk-section-break govuk-section-break--m'></hr>
+        </>
+      )
+    );
+  };
+
   const getBirthChildBodyContent = () => {
     return (
       <>
         <p className='govuk-body'> {t('WE_HAVE_SENT_YOUR_APPLICATION')}</p>
-        <h2 className='govuk-heading-m'> {t('WHAT_HAPPENS_NEXT')}</h2>
+        <Heading className="govuk-heading-m" headingLevel={2}> {t('WHAT_HAPPENS_NEXT')}</Heading>
         {isUnAuth && isCaseRefRequired && <p className='govuk-body'>{t('PRINT_THIS_INFO')}</p>}
         <p className='govuk-body'>{t('WE_WILL_TELL_YOU_IN_28_DAYS')}</p>
         {!isUnAuth && (
@@ -174,13 +197,20 @@ const ConfirmationPage = ({
             <p className='govuk-body'>{t('CLAIM_CONFIRMATION_HMRC_APP_NOTIFICATION')}</p>
             <p className='govuk-body'>
               {t('CLAIM_CONFIRMATION_HMRC_APP_DETAILS')}{' '}
-              <a href='https://www.gov.uk/guidance/download-the-hmrc-app' className='govuk-link'>
+              <a
+                href='https://www.gov.uk/guidance/download-the-hmrc-app'
+                className='govuk-link'
+                target='_blank'
+                rel='noreferrer'
+              >
                 {t('CLAIM_CONFIRMATION_HMRC_APP_DOWNLOAD_LINK')}
+                <span className='govuk-visually-hidden'> {t('OPENS_IN_NEW_TAB')}</span>
               </a>{' '}
               {t('CLAIM_CONFIRMATION_TODAY')}
             </p>
           </>
         )}
+        {getNameChangeInstructionsContent()}
         <p className='govuk-body'>
           <a href={getFeedBackLink()} className='govuk-link' target='_blank' rel='noreferrer'>
             {t('WHAT_DID_YOU_THINK_OF_THIS_SERVICE')} {t('OPENS_IN_NEW_TAB')}
@@ -201,10 +231,7 @@ const ConfirmationPage = ({
             <strong>{referenceNumber}</strong>
           </div>
         )}
-        <br />
-        <div className='govuk-panel__body govuk-!-font-size-27'>
-          {t('POST_YOUR_SUPPORTING_DOCUMENTS')}
-        </div>
+        <div className='govuk-panel__body'>{t('POST_YOUR_SUPPORTING_DOCUMENTS')}</div>
       </>
     );
   };
@@ -212,7 +239,7 @@ const ConfirmationPage = ({
   const getAdoptedOrBornAbroadBodyContent = () => {
     return (
       <>
-        <h2 className='govuk-heading-m'> {t('WHAT_YOU_NEED_TO_DO_NOW')} </h2>
+        <Heading className="govuk-heading-m" headingLevel={2}> {t('WHAT_YOU_NEED_TO_DO_NOW')}</Heading>
         {isUnAuth && isCaseRefRequired && <p className='govuk-body'>{t('PRINT_THIS_INFO')}</p>}
         <p className='govuk-body'> {t('THE_INFO_YOU_HAVE_PROVIDED')}. </p>
         <ParsedHTML htmlString={documentList} />
@@ -233,6 +260,7 @@ const ConfirmationPage = ({
           NE88 1ZD
         </p>
         <p className='govuk-body'> {t('WE_NORMALLY_RETURN_DOCUMENTS_WITHIN')} </p>
+        {getNameChangeInstructionsContent()}
         <p className='govuk-body'>
           <a href={getFeedBackLink()} className='govuk-link' target='_blank' rel='noreferrer'>
             {t('WHAT_DID_YOU_THINK_OF_THIS_SERVICE')} {t('OPENS_IN_NEW_TAB')}
@@ -249,19 +277,19 @@ const ConfirmationPage = ({
   const getHicbcBodyContent = () => {
     return (
       <>
-        <h2 className='govuk-heading-m'> {t('WHAT_HAPPENS_NEXT')}</h2>
+        <Heading className="govuk-heading-m" headingLevel={2}> {t('WHAT_HAPPENS_NEXT')}</Heading>
         <p className='govuk-body'>{t('HIBC_CONFIRMATION_CONFIRMATION')}</p>
         <p className='govuk-body'>{t('HIBC_CONFIRMATION_PAY_DATE')}</p>
         <p className='govuk-body'>{t('HIBC_CONFIRMATION_PAYMENT_DELIVERY_TIME')}</p>
-        <h2 className='govuk-heading-m'>{t('HIBC_CONFIRMATION_CHANGE')}</h2>
+        <Heading className="govuk-heading-m" headingLevel={2}>{t('HIBC_CONFIRMATION_CHANGE')}</Heading>
         <p className='govuk-body'>
           {t('HIBC_CONFIRMATION_YOU_MUST')}{' '}
           <a href={chbOfficeLink} className='govuk-link' target='_blank' rel='noreferrer'>
             {t('HIBC_CONFIRMATION_INFORM_OF_CHANGES')}
           </a>
         </p>
-        <h2 className='govuk-heading-m'>{t('HIBC_CONFIRMATION_BEFORE_YOU_GO')}</h2>
-        <p className='govuk-body'>{t('HIBC_CONFIRMATION_YOUR_FEEDBACK')}</p>
+        <Heading className="govuk-heading-m" headingLevel={2}>{t('HIBC_CONFIRMATION_BEFORE_YOU_GO')}</Heading>
+        <p className='govuk-body'>{t('CONFIRMATION_YOUR_FEEDBACK')}</p>
         <p className='govuk-body'>
           <a href={getFeedBackLink()} className='govuk-link' target='_blank' rel='noreferrer'>
             {t('HIBC_CONFIRMATION_TAKE_SURVEY_1')}
@@ -311,50 +339,6 @@ const ConfirmationPage = ({
     return null;
   } else if (serviceShuttered) {
     return <ShutterServicePage />;
-  } else if (!loading && isBornAbroadOrAdopted) {
-    return (
-      <MainWrapper>
-        <div className='govuk-panel govuk-panel--confirmation govuk-!-margin-bottom-7'>
-          <h1 className='govuk-panel__title'> {t('APPLICATION_RECEIVED')}</h1>
-          {isUnAuth && (isCaseRefRequired || sessionCaseId) && (
-            <div className='govuk-panel__body'>
-              {t('YOUR_REF_NUMBER')}
-              <br></br>
-              <strong>{referenceNumber}</strong>
-            </div>
-          )}
-          <div className='govuk-panel__body'>
-            <p>{t('POST_YOUR_SUPPORTING_DOCUMENTS')}</p>
-          </div>
-        </div>
-        <h2 className='govuk-heading-m'> {t('WHAT_YOU_NEED_TO_DO_NOW')} </h2>
-        {isUnAuth && isCaseRefRequired && <p className='govuk-body'>{t('PRINT_THIS_INFO')}</p>}
-        <p className='govuk-body'> {t('THE_INFO_YOU_HAVE_PROVIDED')}. </p>
-        <ParsedHTML htmlString={documentList} />
-        <p className='govuk-body'>
-          {t('AFTER_YOU_HAVE')}{' '}
-          <a href='' onClick={e => generateReturnSlip(e)} target='_blank' rel='noreferrer noopener'>
-            {t('PRINTED_AND_SIGNED_THE_FORM')} {t('OPENS_IN_NEW_TAB')}
-          </a>
-          , {t('RETURN_THE_FORM_WITH')}{' '}
-        </p>
-        <p className='govuk-body govuk-!-font-weight-bold'>
-          Child Benefit Office (GB)
-          <br />
-          Washington
-          <br />
-          NEWCASTLE UPON TYNE
-          <br />
-          NE88 1ZD
-        </p>
-        <p className='govuk-body'> {t('WE_NORMALLY_RETURN_DOCUMENTS_WITHIN')} </p>
-        <p className='govuk-body'>
-          <a href={getFeedBackLink()} className='govuk-link' target='_blank' rel='noreferrer'>
-            {t('WHAT_DID_YOU_THINK_OF_THIS_SERVICE')} {t('OPENS_IN_NEW_TAB')}
-          </a>
-        </p>
-      </MainWrapper>
-    );
   } else {
     return (
       <MainWrapper>

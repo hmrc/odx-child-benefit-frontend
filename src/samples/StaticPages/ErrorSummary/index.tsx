@@ -4,6 +4,15 @@ import { useTranslation } from 'react-i18next';
 
 export default function StaticPageErrorSummary({ errorSummary, linkHref }) {
   const { t } = useTranslation();
+
+  function onClickErrorSummary(e) {
+    e.preventDefault();
+    const ref = linkHref.split('#').pop();
+    const target = document.getElementById(ref);
+    if (!target) return !1;
+    target.focus();
+  }
+
   return (
     <>
       {errorSummary && errorSummary.length > 0 ? (
@@ -13,7 +22,9 @@ export default function StaticPageErrorSummary({ errorSummary, linkHref }) {
             <div className='govuk-error-summary__body'>
               <ul className='govuk-list govuk-error-summary__list'>
                 <li key='error-summary'>
-                  <a href={linkHref}>{errorSummary}</a>
+                  <a href={linkHref} onClick={onClickErrorSummary}>
+                    {errorSummary}
+                  </a>
                 </li>
               </ul>
             </div>

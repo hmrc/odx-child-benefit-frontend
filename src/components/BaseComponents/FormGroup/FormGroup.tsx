@@ -1,11 +1,23 @@
 import React, { useContext, useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
 import ConditionalWrapper from '../../helpers/formatters/ConditionalWrapper';
 import HintTextComponent from '../../helpers/formatters/ParsedHtml';
 import { DefaultFormContext, ErrorMsgContext } from '../../helpers/HMRCAppContext';
 import { checkErrorMsgs, removeRedundantString } from '../../helpers/utils';
 import InstructionTextComponent from '../../override-sdk/template/DefaultForm/InstructionTextComponent';
 import { useTranslation } from 'react-i18next';
+
+export interface FormGroupProps {
+  labelIsHeading?: boolean;
+  label: string;
+  errorText?: string;
+  hintText?: string;
+  name: string;
+  fieldId: string;
+  extraLabelClasses?: string;
+  children?: JSX.Element;
+  testProps?: object;
+  parentManagedError?: boolean;
+}
 
 function makeHintId(identifier) {
   return `${identifier}-hint`;
@@ -28,7 +40,7 @@ export default function FormGroup({
   children,
   testProps = {},
   parentManagedError = false
-}) {
+}: FormGroupProps) {
   const { instructionText } = useContext(DefaultFormContext);
   const { errorMsgs } = useContext(ErrorMsgContext);
   const [errMessage, setErrorMessage] = useState(errorText);
@@ -37,13 +49,12 @@ export default function FormGroup({
 
   useEffect(() => {
     if (parentManagedError) return;
+
     const found = checkErrorMsgs(errorMsgs, fieldId, name);
+    const shouldSetErrorMessageFromFound =
+      found && errorMsgs.length <= 1 && found.message.fieldId === fieldId;
 
-    if (found && !errorText) setErrorMessage(found?.message.message);
-
-    if (!found || errorText) {
-      setErrorMessage(errorText);
-    }
+    setErrorMessage(shouldSetErrorMessageFromFound ? found.message.message : errorText);
   }, [errorText, errorMsgs]);
 
   const formGroupDivClasses =
@@ -82,16 +93,5 @@ export default function FormGroup({
     </div>
   );
 }
-
-FormGroup.propTypes = {
-  label: PropTypes.string,
-  labelIsHeading: PropTypes.bool,
-  hintText: PropTypes.string,
-  errorText: PropTypes.string,
-  children: PropTypes.node,
-  extraLabelClasses: PropTypes.string,
-  fieldId: PropTypes.string,
-  parentManagedError: PropTypes.bool
-};
 
 export { makeErrorId, makeHintId, makeItemId };

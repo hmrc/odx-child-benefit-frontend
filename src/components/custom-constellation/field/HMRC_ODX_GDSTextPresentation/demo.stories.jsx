@@ -2,7 +2,7 @@ import { withKnobs } from '@storybook/addon-knobs';
 
 import HmrcOdxGdsTextPresentation from './index.jsx';
 
-import { stateProps, fieldMetadata, configProps } from './mock.stories';
+import { stateProps, fieldMetadata, configProps } from './mock';
 
 export default {
   title: 'HmrcOdxGdsTextPresentation',

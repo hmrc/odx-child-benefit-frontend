@@ -3,7 +3,7 @@ import { withKnobs } from '@storybook/addon-knobs';
 import HmrcOdxGdsSummaryCard from './index.jsx';
 import { DateInput, Input, FieldValueList, Text } from '@pega/cosmos-react-core';
 import { PhoneInput as CosmosPhone } from '@pega/cosmos-react-core';
-import { pyReviewRaw, regionChildrenResolved } from './mock.stories';
+import { pyReviewRaw, regionChildrenResolved } from './mock';
 
 export default {
   title: 'HmrcOdxGdsSummaryCard',

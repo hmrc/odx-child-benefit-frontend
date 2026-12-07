@@ -15,11 +15,11 @@ export default function ErrorSummary(props) {
   }, [errorSummaryRef]);
 
   function onClick(e) {
+    e.preventDefault();
     const ref = e.target.href.indexOf('#') && e.target.href.split('#').pop();
     const target: any = document.getElementById(ref);
     if (!target) return !1;
     target.focus();
-    e.preventDefault();
   }
 
   return (
