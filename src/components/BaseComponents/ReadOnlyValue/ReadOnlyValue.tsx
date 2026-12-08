@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { SummaryList } from 'hmrc-gds-react-components';
 
 interface ReadOnlyValueProps {
   label: string;
@@ -10,12 +11,13 @@ export default function ReadOnlyValue(props: ReadOnlyValueProps) {
   const { label, value } = props;
 
   return (
-    <div className='govuk-summary-list'>
-      <div className='govuk-summary-list__row'>
-        <dt className='govuk-summary-list__key'>{label}</dt>
-        <dd className='govuk-summary-list__value'>{value}</dd>
-      </div>
-    </div>
+    <SummaryList.Root>
+      <SummaryList.Row>
+        <SummaryList.Term>{label}</SummaryList.Term>
+
+        <SummaryList.Value>{value}</SummaryList.Value>
+      </SummaryList.Row>
+    </SummaryList.Root>
   );
 }
 

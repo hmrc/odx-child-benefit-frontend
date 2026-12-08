@@ -1,4 +1,3 @@
-/* eslint-disable react/jsx-boolean-value */
 // @ts-nocheck - TypeScript type checking to be added soon
 import React, { useState, useEffect, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -44,7 +43,6 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-// eslint-disable-next-line sonarjs/cognitive-complexity
 export default function CaseView(props) {
   const {
     getPConnect,
@@ -106,7 +104,7 @@ export default function CaseView(props) {
   const theTabsRegionChildren = theTabsRegion.props.getPConnect().getChildren();
 
   // vertTabInfo is sent to VerticalTabs component
-  const vertTabInfo: Object[] = [];
+  const vertTabInfo: object[] = [];
 
   // deferLoadInfo is sent to DeferLoad component (currently selected entry)
   const deferLoadInfo: any[] = [];

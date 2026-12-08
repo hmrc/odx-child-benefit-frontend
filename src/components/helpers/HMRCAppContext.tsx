@@ -1,5 +1,17 @@
 import { createContext } from 'react';
 
+export interface ErrorMessage {
+  fieldId?: string;
+  message?: string;
+  pageReference?: string;
+  propertyName?: string;
+}
+
+export interface Errors {
+  displayOrder: number;
+  message: ErrorMessage;
+}
+
 const DefaultFormContext = createContext({
   // Is this Default Form set to display as single question?
   displayAsSingleQuestion: false,
@@ -16,11 +28,19 @@ const ErrorMsgContext = createContext({
   errorMsgs: []
 });
 
+
 const ReadOnlyDefaultFormContext = createContext({
   hasBeenWrapped: false
 });
 
-// Used to add bold CSS class when the autocomplete form label is not displayed in a set of inputs
-export const FieldSetContext = createContext({ isInFieldSet: false });
+const GroupContext = createContext({
+ // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  setErrorMessage: (_error: { fieldId: string; message: string }) => {}
+});
 
-export { DefaultFormContext, ReadOnlyDefaultFormContext, ErrorMsgContext };
+// Used to add bold CSS class when the autocomplete form label is not displayed in a set of inputs
+export const FieldSetContext = createContext<{
+  isInFieldSet: boolean;
+}>({ isInFieldSet: false });
+
+export { DefaultFormContext, ReadOnlyDefaultFormContext, ErrorMsgContext, GroupContext };

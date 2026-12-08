@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import setPageTitle from '../../../helpers/setPageTitleHelpers';
 
 interface PaymentHistoryNoAwardProps {
   paymentAvailable: boolean;
@@ -7,6 +8,10 @@ interface PaymentHistoryNoAwardProps {
 
 const PaymentHistoryNoAward: React.FC<PaymentHistoryNoAwardProps> = ({ paymentAvailable }) => {
   const { t } = useTranslation();
+
+  useEffect(() => {
+    setPageTitle();
+  }, []);
 
   return (
     <>

@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef} from 'react';
 import parse from 'html-react-parser';
 import DOMPurify from 'dompurify';
 
 /*
-  Accepts optional prop of DOMSanitiseHooks to allow customisation of the sanitise call, 
+  Accepts optional prop of DOMSanitiseHooks to allow customisation of the sanitise call,
   Can be used, for example, to inject required class into <p> tags
   Expects a list of DomPurify hook callbacks, which will be called with 'beforeSanitizeAttributes' option
 */
@@ -15,6 +15,7 @@ export default function InstructionComp({
   DOMSanitiseHooks?: any[];
 }) {
   const [invalidHTML, setInvalidHTML] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // The hintText and instructionText are sometimes string and sometimes HTML as the formatting is prone to change as per business requirements. Thus this function checks if the string is a normal string or html and returns value to be rendered accordingly
   function isHTML() {
@@ -30,8 +31,25 @@ export default function InstructionComp({
     isHTML();
   }, []);
 
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+
+      const printBtn = target.closest('#printpage') || (target.id === 'printpage' ? target : null);
+      if (!printBtn) return;
+
+      e.preventDefault();
+      window.print();
+    };
+
+    containerRef.current.addEventListener('click', handleClick);
+    return () => containerRef.current?.removeEventListener('click', handleClick);
+  }, [htmlString]);
+
   if (invalidHTML) {
-    return <>{htmlString}</>;
+    return <div ref={containerRef}>{htmlString}</div>;
   }
 
   const appendSecureRelValue = rel => {
@@ -78,5 +96,5 @@ export default function InstructionComp({
 
   const cleanHTML = DOMPurify.sanitize(htmlString, { USE_PROFILES: { html: true } });
 
-  return <>{parse(cleanHTML)}</>;
+ return <div ref={containerRef}>{parse(cleanHTML)}</div>;
 }

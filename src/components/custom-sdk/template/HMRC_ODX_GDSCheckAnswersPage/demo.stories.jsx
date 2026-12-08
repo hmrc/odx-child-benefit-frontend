@@ -2,7 +2,10 @@ import { useState } from 'react';
 
 import { withKnobs } from '@storybook/addon-knobs';
 
-import HmrcOdxGdsCheckAnswersPage from './index.tsx';
+import HmrcOdxGdsCheckAnswersPage from './index';
+import { DateInput, FieldValueList, Text } from '@pega/cosmos-react-core';
+import { PhoneInput as CosmosPhone } from '@pega/cosmos-react-core';
+import { regionChildrenResolved } from './mock';
 
 export default {
   title: 'HmrcOdxGdsCheckAnswersPage',
@@ -10,33 +13,97 @@ export default {
   component: HmrcOdxGdsCheckAnswersPage
 };
 
-if (!window.PCore) {
-  window.PCore = {};
-}
+const renderField = (resolvedProps, inputValue, setInputValue, phoneValue, setPhoneValue) => {
+  const { displayMode, value = '', label = '', key } = resolvedProps;
 
-window.PCore.getErrorHandler = () => {
-  return {
-    getGenericFailedMessage() {
-      /* nothing */
-    }
-  };
-};
+  const variant = displayMode === 'LABELS_LEFT' ? 'inline' : 'stacked';
 
-window.PCore.getConstants = () => {
-  return {
-    CASE_INFO: {
-      INSTRUCTIONS: ''
-    }
-  };
+  let val =
+    value !== '' ? (
+      <Text
+        variant='h1'
+        as='span'
+        key={key}
+        onChange={e => {
+          setInputValue(e.target.value);
+        }}
+      >
+        {inputValue}
+      </Text>
+    ) : (
+      ''
+    );
+
+  if (label === 'Service Date')
+    val = (
+      <DateInput
+        value={inputValue}
+        style={{ fontSize: '14px' }}
+        key={key}
+        onChange={dateValue => {
+          const { valueAsISOString: date } = dateValue;
+          const trimmedDate = date ? date.substring(0, date.indexOf('T')) : date;
+          setInputValue(trimmedDate);
+        }}
+      ></DateInput>
+    );
+
+  if (label === 'Phone Number')
+    val = (
+      <CosmosPhone
+        value={phoneValue}
+        style={{ fontSize: '14px' }}
+        key={key}
+        onChange={phoneVal => {
+          setPhoneValue(phoneVal);
+        }}
+      ></CosmosPhone>
+    );
+
+  return <FieldValueList variant={variant} fields={[{ name: label, value: val }]} key={key} />;
 };
 
 export const BaseHmrcOdxGdsCheckAnswersPage = () => {
+  if (!window.PCore) {
+    window.PCore = {};
+  }
+
+  window.PCore.getErrorHandler = () => {
+    return {
+      getGenericFailedMessage() {
+        /* nothing */
+      }
+    };
+  };
+
+  window.PCore.getConstants = () => {
+    return {
+      CASE_INFO: {
+        INSTRUCTIONS: ''
+      }
+    };
+  };
+
+  window.PCore.getPubSubUtils = () => {
+    return {
+      subscribe: (event, callback, context) => {
+        callback();
+      },
+      unsubscribe: (event, callback, context) => {},
+      publish: (event, data) => {
+        return data;
+      }
+    };
+  };
+
   const [firstName, setFirstName] = useState('John');
   const [middleName, setMiddleName] = useState('');
   const [lastName, setLastName] = useState('Joe');
   const [phone, setPhone] = useState('+16397975093');
   const [suffix, setSuffix] = useState('');
   const [email, setEmail] = useState('john@doe.com');
+  const [inputValue, setInputValue] = useState('');
+  const [phoneValue, setPhoneValue] = useState('+16397975093');
 
   const props = {
     NumCols: '1',
@@ -74,9 +141,30 @@ export const BaseHmrcOdxGdsCheckAnswersPage = () => {
                             },
                             getStateProps: () => {
                               return { value: '.firstname' };
+                            },
+                            getRawMetadata: () => {
+                              return {
+                                type: 'reference',
+                                config: {
+                                  name: 'CheckYourAnswersWrapper',
+                                  inheritedProps: [
+                                    {
+                                      prop: 'label',
+                                      value: '@L CheckYourAnswersWrapper'
+                                    },
+                                    {
+                                      prop: 'showLabel',
+                                      value: false
+                                    }
+                                  ],
+                                  ruleClass: 'HMRC-PAYE-Work-IABD-MissingEmp',
+                                  type: 'view'
+                                }
+                              };
                             }
                           };
-                        }
+                        },
+                        key: 'firstName'
                       },
                       {
                         readOnly: undefined,
@@ -101,9 +189,30 @@ export const BaseHmrcOdxGdsCheckAnswersPage = () => {
                             },
                             getStateProps: () => {
                               return { value: '.middlename' };
+                            },
+                            getRawMetadata: () => {
+                              return {
+                                type: 'reference',
+                                config: {
+                                  name: 'CheckYourAnswersWrapper',
+                                  inheritedProps: [
+                                    {
+                                      prop: 'label',
+                                      value: '@L CheckYourAnswersWrapper'
+                                    },
+                                    {
+                                      prop: 'showLabel',
+                                      value: false
+                                    }
+                                  ],
+                                  ruleClass: 'HMRC-PAYE-Work-IABD-MissingEmp',
+                                  type: 'view'
+                                }
+                              };
                             }
                           };
-                        }
+                        },
+                        key: 'middleName'
                       },
 
                       {
@@ -130,9 +239,30 @@ export const BaseHmrcOdxGdsCheckAnswersPage = () => {
                             },
                             getStateProps: () => {
                               return { value: '.lastname' };
+                            },
+                            getRawMetadata: () => {
+                              return {
+                                type: 'reference',
+                                config: {
+                                  name: 'CheckYourAnswersWrapper',
+                                  inheritedProps: [
+                                    {
+                                      prop: 'label',
+                                      value: '@L CheckYourAnswersWrapper'
+                                    },
+                                    {
+                                      prop: 'showLabel',
+                                      value: false
+                                    }
+                                  ],
+                                  ruleClass: 'HMRC-PAYE-Work-IABD-MissingEmp',
+                                  type: 'view'
+                                }
+                              };
                             }
                           };
-                        }
+                        },
+                        key: 'lastName'
                       },
 
                       {
@@ -158,13 +288,59 @@ export const BaseHmrcOdxGdsCheckAnswersPage = () => {
                             }
                           ]
                         },
+                        getPConnect: () => {
+                          return {
+                            getContextName: () => {
+                              return null;
+                            },
+                            getDataObject: () => {
+                              return null;
+                            },
+                            getActionsApi: () => {
+                              return {
+                                updateFieldValue: (propName, value) => {
+                                  setSuffix(value);
+                                },
+                                triggerFieldChange: () => {
+                                  /* nothing */
+                                }
+                              };
+                            },
+                            getStateProps: () => {
+                              return {
+                                value: ''
+                              };
+                            },
+                            getRawMetadata: () => {
+                              return {
+                                type: 'reference',
+                                config: {
+                                  name: 'CheckYourAnswersWrapper',
+                                  inheritedProps: [
+                                    {
+                                      prop: 'label',
+                                      value: '@L CheckYourAnswersWrapper'
+                                    },
+                                    {
+                                      prop: 'showLabel',
+                                      value: false
+                                    }
+                                  ],
+                                  ruleClass: 'HMRC-PAYE-Work-IABD-MissingEmp',
+                                  type: 'view'
+                                }
+                              };
+                            }
+                          };
+                        },
                         hasSuggestions: false,
                         onChange: val => {
                           setPhone(val.value);
                         },
                         onBlur: () => {
                           /* nothing */
-                        }
+                        },
+                        key: 'phoneNumber'
                       },
 
                       {
@@ -219,12 +395,33 @@ export const BaseHmrcOdxGdsCheckAnswersPage = () => {
                               return {
                                 value: ''
                               };
+                            },
+                            getRawMetadata: () => {
+                              return {
+                                type: 'reference',
+                                config: {
+                                  name: 'CheckYourAnswersWrapper',
+                                  inheritedProps: [
+                                    {
+                                      prop: 'label',
+                                      value: '@L CheckYourAnswersWrapper'
+                                    },
+                                    {
+                                      prop: 'showLabel',
+                                      value: false
+                                    }
+                                  ],
+                                  ruleClass: 'HMRC-PAYE-Work-IABD-MissingEmp',
+                                  type: 'view'
+                                }
+                              };
                             }
                           };
                         },
                         onChange: val => {
                           setSuffix(val.target.value);
-                        }
+                        },
+                        key: 'suffix'
                       },
 
                       {
@@ -233,9 +430,55 @@ export const BaseHmrcOdxGdsCheckAnswersPage = () => {
                         required: true,
                         testId: 'CE8AE9DA5B7CD6C3DF2929543A9AF92D',
                         hasSuggestions: false,
+                        getPConnect: () => {
+                          return {
+                            getContextName: () => {
+                              return null;
+                            },
+                            getDataObject: () => {
+                              return null;
+                            },
+                            getActionsApi: () => {
+                              return {
+                                updateFieldValue: (propName, value) => {
+                                  setSuffix(value);
+                                },
+                                triggerFieldChange: () => {
+                                  /* nothing */
+                                }
+                              };
+                            },
+                            getStateProps: () => {
+                              return {
+                                value: ''
+                              };
+                            },
+                            getRawMetadata: () => {
+                              return {
+                                type: 'reference',
+                                config: {
+                                  name: 'CheckYourAnswersWrapper',
+                                  inheritedProps: [
+                                    {
+                                      prop: 'label',
+                                      value: '@L CheckYourAnswersWrapper'
+                                    },
+                                    {
+                                      prop: 'showLabel',
+                                      value: false
+                                    }
+                                  ],
+                                  ruleClass: 'HMRC-PAYE-Work-IABD-MissingEmp',
+                                  type: 'view'
+                                }
+                              };
+                            }
+                          };
+                        },
                         onChange: val => {
                           setEmail(val.target.value);
-                        }
+                        },
+                        key: 'email'
                       }
                     ];
                   }
@@ -247,15 +490,52 @@ export const BaseHmrcOdxGdsCheckAnswersPage = () => {
         getValue: val => {
           return val;
         },
-        getCurrentView: () => {
-          return '';
-        },
         getCurrentClassID: () => {
           return '';
+        },
+        createComponent: config => {
+          // eslint-disable-next-line default-case
+          switch (config.config.value) {
+            case '@P .FirstName':
+              return renderField(regionChildrenResolved[0]);
+            case '@P .MiddleName':
+              return renderField(regionChildrenResolved[1]);
+            case '@P .LastName':
+              return renderField(regionChildrenResolved[2]);
+            case '@P .Email':
+              return renderField(regionChildrenResolved[3]);
+            case '@P .PhoneNumber':
+              return renderField(regionChildrenResolved[4]);
+            case '@P .ServiceDate':
+              return renderField(regionChildrenResolved[5]);
+          }
+        },
+        getContextName: () => {
+          return 'HmrcOdxGdsCheckAnswersPage';
+        },
+        getCaseInfo: () => ({
+          getKey: () => {}
+        }),
+        getCurrentView: () => {
+          return 'HmrcOdxGdsCheckAnswersPage';
+        },
+        getActionsApi: () => {
+          return {
+            updateFieldValue: () => {},
+            triggerFieldChange: () => {
+              /* nothing */
+            },
+            loadView: (key, view) => {
+              return view;
+            }
+          };
         }
       };
+    },
+    createComponent: config => {
+      return renderField(config, inputValue, setInputValue, phoneValue, setPhoneValue);
     }
   };
 
-  return <HmrcOdxGdsCheckAnswersPage {...props}></HmrcOdxGdsCheckAnswersPage>;
+  return <HmrcOdxGdsCheckAnswersPage {...props} />;
 };

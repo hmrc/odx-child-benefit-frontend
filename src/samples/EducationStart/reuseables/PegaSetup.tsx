@@ -1,11 +1,7 @@
 import React, { useEffect, useState } from 'react';
-
-// import { useHistory } from 'react-router-dom';
-import { render } from 'react-dom';
 import createPConnectComponent from '@pega/react-sdk-components/lib/bridge/react_pconnect';
 import StoreContext from '@pega/react-sdk-components/lib/bridge/Context/StoreContext';
 import { compareSdkPCoreVersions } from '@pega/react-sdk-components/lib/components/helpers/versionHelpers';
-import { addDeviceIdCookie } from '../../../components/helpers/cookie';
 import { getSdkComponentMap } from '@pega/react-sdk-components/lib/bridge/helpers/sdk_component_map';
 import localSdkComponentMap from '../../../../sdk-local-component-map';
 import AppContextEducation, { AppContextValues } from './AppContextEducation'; // TODO: Once this code exposed to common folder, we will refer AppContext from reuseable components
@@ -14,8 +10,11 @@ import { loginIfNecessary, sdkSetAuthHeader, getSdkConfig } from '@pega/auth/lib
 import { checkStatus, getServiceShutteredStatus } from '../../../components/helpers/utils';
 import checkAuthAndRedirectIfTens from '../../../components/helpers/checkAuthAndRedirectIfTens';
 import { loadBundles } from '../../../components/helpers/languageToggleHelper';
+import { createRoot } from 'react-dom/client';
+
 
 declare const myLoadMashup: any;
+const rootMap = new Map();
 /*
  * This fucntion is to invoke shuttering service
  */
@@ -26,7 +25,7 @@ async function checkShutterService({ setShutterServicePage }) {
   } catch (error) {
     setShutterServicePage(false);
     // Handle error appropriately, e.g., log it or show a notification
-    console.error('Error setting shutter status:', error); // eslint-disable-line
+    console.error('Error setting shutter status:', error);  
   }
 }
 
@@ -144,9 +143,6 @@ export function establishPCoreSubscriptions({
     () => {
       // console.log("SUBEVENT!! showPegaWhenAssignmentOpened")
       setShowPega(true);
-      setTimeout(() => {
-        PCore.getPubSubUtils().publish('callLocalActionSilently', {});
-      }, 1000);
     },
     'showPegaWhenAssignmentOpened'
   );
@@ -241,6 +237,16 @@ function initialRender(inRenderObj, setAssignmentPConnect, _AppContextValues: Ap
     target = portalTarget;
   }
 
+  if (!target) {
+    console.error('Pega root target not found', {
+      domContainerID,
+      portalTarget,
+      renderObj: inRenderObj
+    });
+
+    return;
+  }
+
   // Note: RootComponent is just a function (declared below)
 
   const Component: any = RootComponent;
@@ -258,16 +264,22 @@ function initialRender(inRenderObj, setAssignmentPConnect, _AppContextValues: Ap
     />
   );
 
+  let root = rootMap.get(target);
+
+  if (!root) {
+    root = createRoot(target);
+    rootMap.set(target, root);
+  }
+
+
   // Initial render of component passed in (which should be a RootContainer)
   try {
-    render(
+    root.render(
       <AppContextEducation.Provider value={_AppContextValues}>
         <React.Fragment>{theComponent}</React.Fragment>
-      </AppContextEducation.Provider>,
-      target
+      </AppContextEducation.Provider >
     );
   } catch {
-    // eslint-disable-next-line no-console
     console.log('Error - pega root element not found');
   }
 
@@ -281,7 +293,7 @@ function initialRender(inRenderObj, setAssignmentPConnect, _AppContextValues: Ap
 /*
  * kick off the application's portal that we're trying to serve up
  */
-export function startMashup(
+export async function startMashup(
   {
     setShowPega,
     setShowResolutionPage,
@@ -292,15 +304,18 @@ export function startMashup(
     setServiceNotAvailable,
     setAssignmentCancelled,
     setContainerClosed,
-    setRootProps
+    setRootProps,
+    setPCoreReady
   },
   _AppContextValues: AppContextValues
 ) {
+  await checkShutterService({ setShutterServicePage });
   // NOTE: When loadMashup is complete, this will be called.
   PCore.onPCoreReady(async renderObj => {
     if (await checkAuthAndRedirectIfTens()) {
       return;
     }
+    setPCoreReady(true);
     // Check that we're seeing the PCore version we expect
     compareSdkPCoreVersions();
     establishPCoreSubscriptions({
@@ -314,22 +329,18 @@ export function startMashup(
     });
 
     // TODO : Consider refactoring 'en_GB' reference as this may need to be set elsewhere
-    PCore.getEnvironmentInfo().setLocale(sessionStorage.getItem('rsdk_locale') || 'en_GB');
+    PCore.getEnvironmentInfo().setLocale(sessionStorage.getItem('rsdk_locale') || 'en');
 
     setRootProps(renderObj);
     initialRender(renderObj, setAssignmentPConnect, _AppContextValues);
 
-    await addDeviceIdCookie();
   });
 
   // Initialize the SdkComponentMap (local and pega-provided)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   getSdkComponentMap(localSdkComponentMap).then((theComponentMap: any) => {
-    // eslint-disable-next-line no-console
     console.log(`SdkComponentMap initialized`);
   });
-
-  checkShutterService({ setShutterServicePage });
 
   // load the Mashup and handle the onPCoreEntry response that establishes the
   //  top level Pega root element (likely a RootContainer)
@@ -339,6 +350,7 @@ export function startMashup(
 // One time (initialization) subscriptions and related unsubscribe
 export const useStartMashup = (onRedirectDone, _AppContextValues: AppContextValues) => {
   const [showPega, setShowPega] = useState(false);
+  const [pCoreReady, setPCoreReady] = useState(false);
   const [showResolutionPage, setShowResolutionPage] = useState(false);
   const [shutterServicePage, setShutterServicePage] = useState(false);
   const [serviceNotAvailable, setServiceNotAvailable] = useState(false);
@@ -395,13 +407,12 @@ export const useStartMashup = (onRedirectDone, _AppContextValues: AppContextValu
             setServiceNotAvailable,
             setAssignmentCancelled,
             setContainerClosed,
-            setRootProps
+            setRootProps,
+            setPCoreReady
           },
           _AppContextValues
         );
-
-        // Preloading bundles for language toggle
-        loadBundles(sessionStorage.getItem('rsdk_locale') || 'en_GB');
+        loadBundles();
       }
     });
 
@@ -446,6 +457,8 @@ export const useStartMashup = (onRedirectDone, _AppContextValues: AppContextValu
     setAssignmentCancelled,
     containerClosed,
     renderRootComponent,
-    rootProps
+    rootProps,
+    pCoreReady,
+    setPCoreReady
   };
 };

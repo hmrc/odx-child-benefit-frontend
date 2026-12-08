@@ -1,12 +1,9 @@
-@import '/node_modules/govuk-frontend/dist/govuk/index.scss';
-@import 'node_modules/hmrc-frontend/hmrc/components/header/_header.scss';
-@import 'node_modules/hmrc-frontend/hmrc/components/language-select/_language-select.scss';
-@import 'node_modules/hmrc-frontend/hmrc/components/timeout-dialog/_timeout-dialog.scss';
-@import './location-autocomplete.min.css';
-@import './print.scss';
+@import './print';
+@import 'accessible-autocomplete/src/autocomplete';
+@import 'hmrc-gds-react-components/styles.css';
 
 .app-claimslist-tag {
-  @include govuk-media-query($from: tablet) {
+   @media (min-width: 40.0625em) {
     float: right;
   }
 }
@@ -84,50 +81,9 @@ div.MuiGrid-root.MuiGrid-item .govuk-summary-list:last-of-type ~ br {
   border-radius: 50%;
 }
 
-// TODO - Below style will be removed with US-13518 implementation.
-.education-start a[href="https://www.tax.service.gov.uk/ask-hmrc/chat/child-benefit"]
-{
-  display: none;
-}
-
-.education-start a[href="https://www.tax.service.gov.uk/ask-hmrc/chat/child-benefit"] + br
-{
-  display: none;
-}
-
-.education-start a[href="https://www.tax.service.gov.uk/ask-hmrc/chat/child-benefit"] + br + br
-{
-  display: none;
-}
-
 .table-subheading {
   font-weight: normal;
   padding-bottom: 20px;
-}
-
-.js-disabled-language-toggle {
-  display: none;
-}
-
-.english-content,
-.welsh-content {
-  display: none;
-
-  input[type='checkbox'] {
-    display: none;
-  }
-
-  .govuk-link {
-    color: #4c2c92;
-    cursor: pointer;
-  }
-}
-
-input[type='checkbox'] {
-  &:checked ~ .welsh-content,
-  &:not(:checked) ~ .english-content {
-    display: block;
-  }
 }
 
 @keyframes spin {
@@ -136,5 +92,51 @@ input[type='checkbox'] {
   }
   100% {
     transform: rotate(360deg);
+  }
+}
+
+@media (min-width: 40.0625em) {
+  @supports (margin: max(calc(0px))) {
+    .hmrc-user-research-banner {
+      .govuk-width-container {
+        margin-right: max(30px, calc(15px + env(safe-area-inset-right)));
+        margin-left: max(30px, calc(15px + env(safe-area-inset-left)));
+      }
+    }
+  }
+}
+
+// U25 - fix checkbox component post removal of mui dependency
+.u-hideCaptionLabel .MuiGrid2-container .MuiGrid2-root b,
+.u-hideCaptionLabel .MuiGrid2-container .MuiGrid2-root br,
+.u-gdsSummaryCard .MuiGrid2-container b {
+  display: none;
+}
+
+.u-gdsSummaryCard .MuiGrid2-container {
+  counter-reset: item-counter 0;
+}
+
+.u-gdsSummaryCard .MuiGrid2-container h2.govuk-summary-card__title:after {
+    counter-increment: item-counter;
+    content: counter(item-counter);
+    margin-left: 8px;
+}
+.language-navigation {
+  margin-left: auto;
+  font-size: 1rem;
+}
+.govuk-logo-dot {
+  fill: #00ffe0;
+}
+:focus .govuk-logo-dot {
+  fill: #00ffe0;
+}
+.govuk-table__wrapper {
+  overflow-x: auto;
+}
+.hmrc-user-research-banner__text {
+  h2 {
+    color: #fff;
   }
 }

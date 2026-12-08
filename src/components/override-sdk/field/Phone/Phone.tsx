@@ -1,5 +1,7 @@
 import React from 'react';
-import TextInput from '../TextInput';
+import { TextInputWrapper } from 'hmrc-dxapi-components-package';
+import { ErrorMsgContext, ReadOnlyDefaultFormContext } from '../../../helpers/HMRCAppContext';
+import useIsOnlyField from '../../../helpers/hooks/QuestionDisplayHooks';
 
 interface InputProps {
   type: string;
@@ -25,6 +27,13 @@ export default function Phone(props) {
   if (autocomplete !== '') {
     inputProps.autoComplete = autocomplete;
   }
+
+  const TextInput =
+    TextInputWrapper({
+      readOnlyDefaultFormContext: ReadOnlyDefaultFormContext,
+      errorsContext: ErrorMsgContext,
+      isOnlyFieldHook: useIsOnlyField,
+    });
 
   return <TextInput {...props} inputProps={inputProps} />;
 }

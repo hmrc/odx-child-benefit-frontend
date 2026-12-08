@@ -2,14 +2,7 @@ import React from 'react';
 import Modal from '../../BaseComponents/Modal/Modal';
 import Button from '../../BaseComponents/Button/Button';
 
-export default function ModalWithChildren({
-  show,
-  children,
-  staySignedinHandler,
-  staySignedInButtonText,
-  signoutHandler,
-  signoutButtonText
-}) {
+export default function ModalWithChildren({ show, children, staySignedinHandler, staySignedInButtonText, signoutHandler, signoutButtonText }) {
   return (
     <Modal show={show} id='timeout-popup'>
       <div>

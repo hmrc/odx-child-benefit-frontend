@@ -1,22 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import AppHeader from '../../../components/AppComponents/AppHeader';
-import AppFooter from '../../../components/AppComponents/AppFooter';
-import Button from '../../../components/BaseComponents/Button/Button';
+import PageLayout from '../../../components/AppComponents/PageLayout';
 import MainWrapper from '../../../components/BaseComponents/MainWrapper';
-import RadioButtons from '../../../components/BaseComponents/RadioButtons/RadioButtons';
 import '../../../../assets/css/appStyles.scss';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import StaticPageErrorSummary from '../ErrorSummary';
+import { ErrorSummary, RadioButtonGroup } from 'hmrc-gds-react-components';
 import setPageTitle from '../../../components/helpers/setPageTitleHelpers';
 import useTranslatedStaticPageError from '../../../components/helpers/hooks/useTranslatedStaticPageError';
-import LanguageToggle from '../../../components/AppComponents/LanguageToggle';
+import { ChatBot } from 'hmrc-odx-features-and-functions';
+import { mdtpSessionID, nonceID } from '../../../components/helpers/constants';
+import { nuanceConfig } from '../../../components/helpers/utils';
+import useNuanceConfig from '../../../components/helpers/hooks/useNuanceConfig';
+import useClearChatBotSession from '../../../components/helpers/hooks/useChatBotSession';
 
 export default function DoYouWantToSignIn() {
   const [errorMsg, setErrorMsg] = useState('');
   const { t } = useTranslation();
   const navigate = useNavigate();
   const lang = sessionStorage.getItem('rsdk_locale')?.substring(0, 2) || 'en';
+  const doYouWantToSignInId = 'doYouWantToSignIn';
   const translatedError = useTranslatedStaticPageError(
     'SELECT_YES_IF_YOU_WANT_TO_SIGN_IN',
     lang,
@@ -45,6 +47,10 @@ export default function DoYouWantToSignIn() {
     }
   ];
 
+  function resetError() {
+    setErrorMsg('');
+  }
+
   function handleSubmit() {
     const selectedOption = document.querySelector('input[name="doYouWantToSignIn"]:checked');
     if (selectedOption) {
@@ -59,55 +65,80 @@ export default function DoYouWantToSignIn() {
     }
   }
 
-  const hintText = `<p class="govuk-body">${t('YOU_CAN_CREATE_A_PERSONAL_GOVT')}.</p>
-  <p class="govuk-body">${t('WHEN_YOU_SIGN_IN_YOU_CAN')}:</p>
-  <ul class="govuk-list govuk-list--bullet">
-    <li>${t('RECIEVE_YOUR_CHB_PAYMENT_SOONER')}</li>
-    <li>${t('SAVE_PROGRESS_AND_RETURN_TO_IT_LATER')}</li>
-    <li>${t('COMPLETE_THE_CHB_APPLICATION_FORM_QUICKLY')}</li>
-    <li>${t('RECEIVE_TEXT_MESSAGE_UPDATES')}</li>
-  </ul>`;
+  const hintText = <><p className="govuk-body">{t('YOU_CAN_CREATE_A_PERSONAL_GOVT')}.</p>
+    <p className="govuk-body">{t('WHEN_YOU_SIGN_IN_YOU_CAN')}:</p>
+    <ul className="govuk-list govuk-list--bullet">
+      <li>{t('RECIEVE_YOUR_CHB_PAYMENT_SOONER')}</li>
+      <li>{t('SAVE_PROGRESS_AND_RETURN_TO_IT_LATER')}</li>
+      <li>{t('COMPLETE_THE_CHB_APPLICATION_FORM_QUICKLY')}</li>
+      <li>{t('RECEIVE_TEXT_MESSAGE_UPDATES')}</li>
+    </ul></>;
+
+  const errorMessageDetails = [{ message: translatedError, targetFieldId: doYouWantToSignInId }];
+
+  // Initialize Nuance config with custom hook
+  const { config } = useNuanceConfig({ pageMarker: '38381792' });
+
+  // clear chatbot session when leaving this page
+  useClearChatBotSession();
+
+  useEffect(() => {
+    if (config) {
+      nuanceConfig(config);
+    }
+  }, [config]);
 
   return (
     <>
-      <AppHeader appname={t('CLAIM_CHILD_BENEFIT')} />
-      <div className='govuk-width-container'>
-        <LanguageToggle />
-        <Button
-          variant='backlink'
-          onClick={e => {
-            e.preventDefault();
-            navigate(-1);
-          }}
-          key='doYouWantToSignInBackLink'
-          attributes={{ type: 'link' }}
-        />
+      <PageLayout appname={t('CLAIM_CHILD_BENEFIT')} serviceLink='ua' handleBackClick={e => {
+        e.preventDefault();
+        navigate(-1);
+      }}
+        key='doYouWantToSignInBackLink'
+        backLink>
         <MainWrapper>
-          <StaticPageErrorSummary errorSummary={translatedError} linkHref='#doYouWantToSignIn' />
-          <form>
-            <RadioButtons
+          {errorMsg.length > 0 && (
+            <ErrorSummary
+              errorDetails={errorMessageDetails}
+              heading={t('THERE_IS_A_PROBLEM')}
+              autoMoveFocus
+            />
+          )}
+          <form
+            onSubmit={e => {
+              e.preventDefault();
+              handleSubmit();
+            }}
+          >
+            <RadioButtonGroup
               name='doYouWantToSignIn'
-              displayInline
+              id={doYouWantToSignInId}
               value=''
-              useSmallRadios
               options={radioOptions}
               hintText={hintText}
               legendIsHeading
               errorText={translatedError}
               label={t('DO_YOU_WANT_TO_SIGN_IN')}
-            ></RadioButtons>
+              errorPrefix={t('ERROR')}
+            ></RadioButtonGroup>
             <button
               className='govuk-button'
               data-module='govuk-button'
-              onClick={handleSubmit}
-              type='button'
+              onClick={resetError}
+              type='submit'
             >
               {t('CONTINUE')}
             </button>
           </form>
         </MainWrapper>
-      </div>
-      <AppFooter />
+        {config?.serverConfig && config?.serverConfig?.nuanceEnabled && (
+          <ChatBot
+            config={() => nuanceConfig(config)}
+            mdtpSessionID={mdtpSessionID}
+            nuanceID={nonceID}
+          />
+        )}
+      </PageLayout>
     </>
   );
-}
+};

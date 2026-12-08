@@ -4,12 +4,16 @@ import handleEvent from '@pega/react-sdk-components/lib/components/helpers/event
 import useIsOnlyField from '../../../helpers/hooks/QuestionDisplayHooks';
 import ReadOnlyDisplay from '../../../BaseComponents/ReadOnlyDisplay/ReadOnlyDisplay';
 import GDSCheckAnswers from '../../../BaseComponents/CheckAnswer/index';
-import { FieldSetContext, ReadOnlyDefaultFormContext } from '../../../helpers/HMRCAppContext';
+import {
+  ErrorMessage,
+  ErrorMsgContext,
+  FieldSetContext,
+  ReadOnlyDefaultFormContext
+} from '../../../helpers/HMRCAppContext';
 import { checkStatus } from '../../../helpers/utils';
 
 declare const PCore: any;
 
-// eslint-disable-next-line sonarjs/cognitive-complexity
 export default function Group(props) {
   const {
     children,
@@ -28,6 +32,12 @@ export default function Group(props) {
 
   const { isOnlyField } = useIsOnlyField(props.displayOrder);
   const { hasBeenWrapped } = useContext(ReadOnlyDefaultFormContext);
+  const { errorMsgs } = useContext(ErrorMsgContext);
+
+  // This is added to distinguish the extended date template from a normal field group as duplicate error is coming for non extended date field
+  const extendedDateTemplateName = 'CaptureDate';
+  const isExtendedDateTemplate =
+    thePConn?.getMetadata()?.children?.[0]?.config?.name === extendedDateTemplateName;
 
   // Doesn't seem that state change on children (checkboxes) causes refresh on the containing group,
   // working around with this for now
@@ -164,6 +174,7 @@ export default function Group(props) {
             exclusiveOptionChangeHandler: unCheckNonExlcusives
           });
         } else {
+          // @ts-ignore
           nonExclusivePropNames.push(childPConnect.getStateProps().value);
         }
       });
@@ -188,14 +199,27 @@ export default function Group(props) {
       return <>{children}</>;
     }
 
+    const childPConn = props.children[0]?.props.getPConnect();
+    const pageReference: string = childPConn?.getPageReference(); // caseInfo.content
+    const childName: string = childPConn?.getMetadata().config.context; // .POCDateOfBirth
+    const childPageReference = `${pageReference}${childName}`; // caseInfo.content.POCDateOfBirth
+
+    const errorMessages: ErrorMessage =
+      errorMsgs.find(err => err.message?.pageReference === childPageReference)?.message || {};
+    // {message: 'Your Date of Birth must include a day', pageReference: 'caseInfo.content.POCDateOfBirth', fieldId: 'POCDateOfBirth-Day', propertyName: '.Day'}
+
+    const { message } = errorMessages;
+
     return (
       <FieldSetContext.Provider value={{ isInFieldSet: true }}>
         <FieldSet
           hintText={instructions}
           label={heading}
           legendIsHeading={isOnlyField}
-          errorText={errors.join(' ').trim() !== '' ? errors.join(' ').trim() : null}
+          errorText={isExtendedDateTemplate ? message : ''}
           {...props}
+          name={childName}
+          legendClassOverrides='govuk-fieldset__legend govuk-fieldset__legend--m'
         >
           {children}
         </FieldSet>

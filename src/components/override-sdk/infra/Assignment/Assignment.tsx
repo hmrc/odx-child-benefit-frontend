@@ -7,9 +7,14 @@ import {
   shouldRemoveFormTagForReadOnly,
   removeRedundantString,
   isCHBJourney,
-  isEduStartJourney
+  isEduStartJourney,
+  waitForInq,
+  nuanceConfig,
+  isUnAuthJourney,
+  isEdStartUnauthCase,
+  isEdStartUnauthPath
 } from '../../../helpers/utils';
-import ErrorSummary from '../../../BaseComponents/ErrorSummary/ErrorSummary';
+import { ErrorSummary, Heading } from 'hmrc-gds-react-components';
 import {
   DateErrorFormatter,
   DateErrorTargetFields
@@ -20,12 +25,16 @@ import { SdkComponentMap } from '@pega/react-sdk-components/lib/bridge/helpers/s
 import useIsOnlyField from '../../../helpers/hooks/QuestionDisplayHooks';
 import MainWrapper from '../../../BaseComponents/MainWrapper';
 import ShutterServicePage from '../../../AppComponents/ShutterService/ShutterServicePage';
-import { ErrorMsgContext } from '../../../helpers/HMRCAppContext';
+import { ErrorMsgContext, Errors } from '../../../helpers/HMRCAppContext';
 import useServiceShuttered from '../../../helpers/hooks/useServiceShuttered';
 import StoreContext from '@pega/react-sdk-components/lib/bridge/Context/StoreContext';
 import AppContextEducation from '../../../../samples/EducationStart/reuseables/AppContextEducation'; // TODO: Once this code exposed to common folder, we will remove this import from EducationStart
 import AppContext from '../../../../samples/HighIncomeCase/reuseables/AppContext';
 import dayjs from 'dayjs';
+import { mdtpSessionID, nonceID } from '../../../helpers/constants';
+import { ChatBot } from 'hmrc-odx-features-and-functions';
+import { getSdkConfig } from '@pega/auth/lib/sdk-auth-manager';
+import { fieldIdFormatter } from 'hmrc-dxapi-components-package';
 
 export interface ErrorMessageDetails {
   message: string;
@@ -49,8 +58,10 @@ export default function Assignment(props) {
   const serviceShuttered = useServiceShuttered();
   const { setAssignmentPConnect }: any = useContext(StoreContext);
   const { appBacklinkProps } = useContext(AppContext);
-  const { appBacklinkProps: appBacklinkPropsEducation, serviceParam } =
+  const { appBacklinkProps: appBacklinkPropsEducation } =
     useContext(AppContextEducation); // TODO: Once this code exposed to common folder, we will refer AppContext from reuseable components
+
+  const [config, setConfig] = useState(null);
 
   const AssignmentCard = SdkComponentMap.getLocalComponentMap().AssignmentCard
     ? SdkComponentMap.getLocalComponentMap().AssignmentCard
@@ -77,7 +88,6 @@ export default function Assignment(props) {
 
   const [isChildSummaryScreen, setIsChildSummaryScreen] = useState(false);
   const context = getPConnect().getContextName();
-
   interface ResponseType {
     CurrentStepId: string;
   }
@@ -88,25 +98,10 @@ export default function Assignment(props) {
     return () => setAssignmentPConnect(null);
   }, [containerItemName]);
 
-  useEffect(() => {
-    setServiceShutteredStatus(serviceShuttered);
-  }, [serviceShuttered]);
-
-  useEffect(() => {
-    if (sessionStorage.getItem('isChildSummaryScreen') === 'true') {
-      setTimeout(() => {
-        setIsChildSummaryScreen(true);
-      }, 100);
-    } else {
-      setIsChildSummaryScreen(false);
-    }
-  });
-
   const callLocalActionSilently = async () => {
-    const { invokeRestApi, invokeCustomRestApi, getCancelTokenSource, isRequestCanceled } =
-      PCore.getRestClient();
+    const { invokeRestApi, invokeCustomRestApi, getCancelTokenSource, isRequestCanceled } = PCore.getRestClient();
     const cancelTokenSource = getCancelTokenSource();
-    const lang = sessionStorage.getItem('rsdk_locale')?.substring(0, 2) || 'en';
+    const lang = sessionStorage.getItem('rsdk_locale') || 'en';
     const LOCAL_ACTION_NAME = lang === 'en' ? 'SwitchLanguageToEnglish' : 'SwitchLanguageToWelsh';
 
     const caseID = thePConn.getCaseInfo()?.getKey();
@@ -147,43 +142,55 @@ export default function Assignment(props) {
     }
   };
 
-  async function refreshView() {
-    // this will refresh the case view and load all required translations
-    try {
-      await thePConn
-        .getActionsApi()
-        .refreshCaseView(thePConn.getCaseInfo()?.getKey(), '', thePConn.getPageReference(), {
-          autoDetectRefresh: true
-        });
-
-      await callLocalActionSilently();
-
-      // emit this event to reload the react component forcefully
-      PCore.getPubSubUtils().publish('forceRefreshRootComponent');
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error('Error in refreshView: ', error);
-    }
-  }
-
   useEffect(() => {
-    PCore.getPubSubUtils().subscribe(
-      'languageToggleTriggered',
-      refreshView,
-      'languageToggleTriggered'
-    );
-
-    PCore.getPubSubUtils().subscribe(
-      'callLocalActionSilently',
-      callLocalActionSilently,
-      'callLocalActionSilently'
-    );
+    PCore.getPubSubUtils().subscribe('languageToggleTriggered', refreshView, 'languageToggleTriggered');
+    PCore.getPubSubUtils().subscribe('callLocalActionSilently', callLocalActionSilently, 'callLocalActionSilently');
 
     return () => {
       PCore.getPubSubUtils().unsubscribe('languageToggleTriggered', 'languageToggleTriggered');
       PCore.getPubSubUtils().unsubscribe('callLocalActionSilently', 'callLocalActionSilently');
     };
   }, [getPConnect]);
+
+  useEffect(() => {
+    setServiceShutteredStatus(serviceShuttered);
+  }, [serviceShuttered]);
+
+  useEffect(() => {
+    if (sessionStorage.getItem('isChildSummaryScreen') === 'true') {
+      setTimeout(() => {
+        setIsChildSummaryScreen(true);
+      }, 100);
+    } else {
+      setIsChildSummaryScreen(false);
+    }
+  });
+
+  async function refreshView() {
+    // this will refresh the case view and load all required translations
+    try {
+      const isShuttered = await getServiceShutteredStatus();
+
+      if (isShuttered) {
+        setServiceShutteredStatus(true);
+        return;
+      }
+
+      await callLocalActionSilently();
+      await thePConn
+        .getActionsApi()
+        .refreshCaseView(thePConn.getCaseInfo()?.getKey(), '', thePConn.getPageReference(), {
+          autoDetectRefresh: true
+        });
+
+      // emit this event to reload the react component forcefully
+      PCore.getPubSubUtils().publish('forceRefreshRootComponent');
+    } catch (error) {
+      console.error('Error in refreshView: ', error);
+    }
+  }
+
+
 
   useEffect(() => {
     const updateErrorTimeOut = setTimeout(() => {
@@ -243,6 +250,7 @@ export default function Assignment(props) {
   }, [children]);
 
   function checkErrorMessages() {
+
     const errorStateProps = [];
     const formFields = PCore.getContextTreeManager().getFieldsList(context);
 
@@ -269,37 +277,65 @@ export default function Assignment(props) {
           .join('. ');
       }
 
-      // eslint-disable-next-line no-continue
       if (!validateMessage) continue;
 
       const formattedPropertyName = propertyName.includes('.')
         ? propertyName.split('.').pop()
         : null;
+      const formattedPageReference = pageReference.includes('.')
+        ? pageReference.split('.').pop()
+        : null;
+
       let fieldId = formattedPropertyName;
+      const generateFieldId = dateInput =>
+        formattedPageReference
+          ? `${formattedPageReference}-${formattedPropertyName}-${dateInput}`
+          : `${formattedPropertyName}-${dateInput}`;
 
       if (type === 'Date') {
         const DateErrorTargetFieldId = DateErrorTargetFields(validateMessage);
-        fieldId = `${formattedPropertyName}-day`;
+        fieldId = generateFieldId('day');
         if (DateErrorTargetFieldId.includes('month')) {
-          fieldId = `${formattedPropertyName}-month`;
+          fieldId = generateFieldId('month');
         } else if (DateErrorTargetFieldId.includes('year')) {
-          fieldId = `${formattedPropertyName}-year`;
+          fieldId = generateFieldId('year');
         }
         validateMessage = DateErrorFormatter(validateMessage, label);
       } else if (type === 'Checkbox') {
+        fieldId = `${formattedPageReference}-${formattedPropertyName}`;
+      } else if (type === 'RadioButtons') {
+        fieldId = fieldIdFormatter(`${pageReference}${propertyName}`);
+      }
+      else if (type === 'TextInput' && ['Day', 'Month', 'Year'].includes(fieldId)) {
         const formattedPageReference = pageReference.split('.').pop();
-        fieldId = `${formattedPageReference}-${fieldId}`;
+        fieldId = `${formattedPageReference}-${formattedPropertyName}`;
+      } else if (type === 'TextInput') {
+        const withoutLeadingDot = `${pageReference}${propertyName}`.replace(/\./g, '-');
+        fieldId = withoutLeadingDot;
+      } else if (type === 'AutoComplete') {
+        fieldId = fieldIdFormatter(`${pageReference}${propertyName}`);
       }
 
-      errorStateProps.push({
-        message: {
-          message: localizedVal(validateMessage),
-          pageReference,
-          fieldId,
-          propertyName
-        },
-        displayOrder
-      });
+      const localizedMessage = localizedVal(validateMessage);
+
+      // Remove duplicate error messages for extended date component
+      const isDuplicate: boolean = errorStateProps.some(
+        (err: Errors): boolean =>
+          err.message.message === localizedMessage && err.message.pageReference === pageReference
+      );
+
+      if (!isDuplicate) {
+        // @ts-ignore
+        errorStateProps.push({
+          message: {
+            message: localizedMessage,
+            pageReference,
+            fieldId,
+            propertyName
+          },
+          displayOrder
+        });
+      }
     }
     setErrorMessages([...errorStateProps]);
   }
@@ -335,7 +371,21 @@ export default function Assignment(props) {
       const bodyfocus: any = document.getElementsByClassName('govuk-template__body')[0];
       bodyfocus.focus();
     }
-  }, [children]);
+  }, [children, errorMessages]);
+
+  useEffect(() => {
+    getSdkConfig().then(sdkConfig => {
+      setConfig(sdkConfig);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (config) {
+      nuanceConfig(config);
+    }
+  }, [config]);
+
+
 
   function showErrorSummary() {
     setErrorMessages([]);
@@ -378,12 +428,10 @@ export default function Assignment(props) {
     navigateToStepPromise
       .then(() => {
         //  navigate to step success handling
-        // eslint-disable-next-line no-console
         console.log('navigation to CYA successful');
       })
       .catch(error => {
         // navigate to step failure handling
-        // eslint-disable-next-line no-console
         console.log('CYA Navigation failed', error);
       });
   }
@@ -441,6 +489,7 @@ export default function Assignment(props) {
           savePromise
             .then(() => {
               sessionStorage.removeItem('assignmentID');
+              sessionStorage.removeItem('isComingFromEduStartPages');
               const caseType = thePConn
                 .getCaseInfo()
                 .c11nEnv.getValue(PCore.getConstants().CASE_INFO.CASE_TYPE_ID);
@@ -491,7 +540,6 @@ export default function Assignment(props) {
           break;
       }
     } else if (sButtonType === 'primary') {
-      // eslint-disable-next-line sonarjs/no-small-switch
       switch (sAction) {
         case 'finishAssignment': {
           const status = await getServiceShutteredStatus();
@@ -502,6 +550,7 @@ export default function Assignment(props) {
 
             finishPromise
               .then(() => {
+                setErrorMessages([]);
                 sessionStorage.removeItem('assignmentID');
                 scrollToTop();
                 PCore.getPubSubUtils().publish('CustomAssignmentFinished');
@@ -519,9 +568,11 @@ export default function Assignment(props) {
       }
     }
   }
+
   function _onButtonPress(sAction: string, sButtonType: string) {
     buttonPress(sAction, sButtonType);
   }
+
   useEffect(() => {
     if (actionButtons) {
       setArSecondaryButtons(actionButtons.secondary);
@@ -568,7 +619,6 @@ export default function Assignment(props) {
           }
         })
         .catch(err => {
-          // eslint-disable-next-line no-console
           console.error(err);
         });
     }
@@ -578,6 +628,7 @@ export default function Assignment(props) {
     return (
       <ErrorMsgContext.Provider
         value={{
+          // @ts-ignore
           errorMsgs: errorMessages
         }}
       >
@@ -594,6 +645,32 @@ export default function Assignment(props) {
     );
   }
 
+  useEffect(() => {
+    const loadPageMarker = async () => {
+      try {
+        const isShuttered = await getServiceShutteredStatus();
+        if (isShuttered) {
+          return;
+        }
+      } catch (error) {
+        console.error('Error checking shutter status:', error);
+      }
+      const unauth = isUnAuthJourney();
+      const caseName = thePConn.getCaseInfo().c11nEnv.getValue(PCore.getConstants().CASE_INFO.CASE_TYPE_NAME);
+      const label = localizedVal(containerName, "Assignment", 'en');
+      PCore.getDataPageUtils()
+        .getPageDataAsync('D_PageMarker', PCore.getConstants().APP.APP, {
+          PageHeader: label,
+          CaseTypeName: (unauth && !isEdStartUnauthPath()) ? 'UnClaim' : caseName
+        })
+        .then(resp => {
+          waitForInq(resp.PageMarker);
+        })
+        .finally(() => { });
+    };
+    loadPageMarker();
+  }, [localizedVal(containerName, 'Assignment')]);
+
   function navigate(e, sButton) {
     e.preventDefault();
     sessionStorage.removeItem('assignmentID');
@@ -601,6 +678,7 @@ export default function Assignment(props) {
     const currentUniqueValueForEveryScreen = getUniqueValueForEveryScreen();
 
     const storedUniqueValueForEveryScreen = sessionStorage.getItem('uniqueValueForEveryScreen');
+    const isComingFromEduStartPages = sessionStorage.getItem('isComingFromEduStartPages');
     const isComingFromPortal = sessionStorage.getItem('isComingFromPortal');
     const isComingFromTasklist = sessionStorage.getItem('isComingFromTasklist');
     // This is for chb tactical solution only
@@ -615,9 +693,10 @@ export default function Assignment(props) {
       if (isComingFromTasklist === 'true') {
         // coming from tasklist
         navigateToStepId(e, stepIdTasklist);
-      } else if (isComingFromPortal === 'true') {
+      }
+      else if (isComingFromPortal === 'true' || isComingFromEduStartPages === 'true') {
         // coming from portal
-        PCore.getPubSubUtils().publish('showPortalScreenOnBackPress', {});
+        PCore.getPubSubUtils().publish('showPortalScreenOnBackPress', { isComingFromEduStartPages: isComingFromEduStartPages === 'true' });
       } else if (storedStepIDCYA) {
         // coming from cya
         navigateToStepId(e, storedStepIDCYA);
@@ -633,7 +712,9 @@ export default function Assignment(props) {
   }
 
   function triggerBack() {
+    // @ts-ignore
     if (typeof appBacklinkProps.appBacklinkAction === 'function') {
+      // @ts-ignore
       appBacklinkProps.appBacklinkAction();
     }
     if (typeof appBacklinkPropsEducation.appBacklinkAction === 'function') {
@@ -644,100 +725,127 @@ export default function Assignment(props) {
   const shouldRemoveFormTag = shouldRemoveFormTagForReadOnly(containerName);
 
   return (
+
     <>
       {serviceShutteredStatus ? (
         <ShutterServicePage />
       ) : (
         <div id='Assignment'>
           {arSecondaryButtons?.map(sButton =>
+            // @ts-ignore
             sButton.name === 'Previous' &&
-            sessionStorage.getItem('isTasklistScreen') !== 'true' &&
-            !isChildSummaryScreen ? (
+              sessionStorage.getItem('isTasklistScreen') !== 'true' &&
+              !isChildSummaryScreen ? (
               <Button
                 variant='backlink'
                 onClick={e => {
                   e.target.blur();
                   navigate(e, sButton);
                 }}
+                // @ts-ignore
                 key={sButton.actionID}
                 attributes={{ type: 'link' }}
               ></Button>
             ) : null
           )}
-
-          {arSecondaryButtons?.findIndex(button => button.name === 'Previous') === -1 &&
-          (isCHBJourney() || isEduStartJourney()) &&
-          sessionStorage.getItem('isTasklistScreen') !== 'true' &&
-          !isChildSummaryScreen ? (
-            <Button
-              variant='backlink'
-              onClick={event => {
-                navigate(event, null);
-              }}
-              key='createMissingBacklink'
-            >
-              {t('BACK')}
-            </Button>
-          ) : null}
+          {
+            // @ts-ignore
+            arSecondaryButtons?.findIndex(button => button.name === 'Previous') === -1 &&
+              (isCHBJourney() || isEduStartJourney()) &&
+              sessionStorage.getItem('isTasklistScreen') !== 'true' &&
+              !(
+                isEdStartUnauthCase() &&
+                currentFlowActionId === 'WhatIsYourNationalInsuranceNumber' &&
+                sessionStorage.getItem('isComingFromEduStartPages') === 'true'
+              ) &&
+              !isChildSummaryScreen ? (
+              <Button
+                variant='backlink'
+                onClick={event => {
+                  navigate(event, null);
+                }}
+                key='createMissingBacklink'
+              >
+                {t('BACK')}
+              </Button>
+            ) : null
+          }
           {
             // If there is no previous action button, and a 'appcontext' backlink action is set, show a backlink that performs the appcontext backlink action
+            // @ts-ignore
             arSecondaryButtons?.findIndex(button => button.name === 'Previous') === -1 &&
-              (appBacklinkProps.appBacklinkAction ||
-                appBacklinkPropsEducation.appBacklinkAction) && (
-                <Button
-                  variant='backlink'
-                  onClick={triggerBack}
-                  key='createstagebacklink'
-                  attributes={{ type: 'link' }}
-                >
-                  {t(
-                    (appBacklinkProps.appBacklinkText as string) ||
-                      (appBacklinkPropsEducation.appBacklinkText as string)
-                  )}
-                </Button>
-              )
+            // @ts-ignore
+            (appBacklinkProps.appBacklinkAction ||
+              appBacklinkPropsEducation.appBacklinkAction) && (
+              <Button
+                variant='backlink'
+                onClick={triggerBack}
+                key='createstagebacklink'
+                attributes={{ type: 'link' }}
+              >
+                {t(
+                  // @ts-ignore
+                  (appBacklinkProps.appBacklinkText as string) ||
+                  (appBacklinkPropsEducation.appBacklinkText as string)
+                )}
+              </Button>
+            )
           }
-          <MainWrapper serviceParam={serviceParam}>
+          <MainWrapper>
             {errorMessages.length > 0 && (
               <ErrorSummary
-                errors={errorMessages.map(item =>
-                  localizedVal(item.message, localeCategory, localeReference)
-                )}
+                heading={t('THERE_IS_A_PROBLEM')}
+                errorDetails={[
+                  ...errorMessages.map(item => ({
+                    message: localizedVal(item.message.message, localeCategory, localeReference),
+                    targetFieldId: item.message.fieldId
+                  }))
+                ]}
               />
             )}
-            {!isOnlyFieldDetails.isOnlyField &&
-            (containerName
-              ?.toLowerCase()
-              .includes('opt-in to start receiving child benefit payments') ||
-              containerName
-                ?.toLowerCase()
-                .includes('opt-out to stop receiving child benefit payments'))
-              ? null
-              : (!isOnlyFieldDetails.isOnlyField ||
-                  containerName?.toLowerCase().includes('check your answer') ||
-                  containerName?.toLowerCase().includes('declaration')) && (
-                  <h1 className='govuk-heading-l'>
-                    {localizedVal(
-                      containerName,
-                      'Assignment',
-                      '@BASECLASS!GENERIC!PYGENERICFIELDS'
-                    )}
-                  </h1>
-                )}
-            {shouldRemoveFormTag ? renderAssignmentCard() : <form>{renderAssignmentCard()}</form>}
-            <p className='govuk-body'>
-              <a
-                href='https://www.tax.service.gov.uk/ask-hmrc/chat/child-benefit'
-                className='govuk-link'
-                rel='noreferrer noopener'
-                target='_blank'
-              >
-                {t('ASK_HMRC_ONLINE')} {t('OPENS_IN_NEW_TAB')}
-              </a>
-            </p>
+            {(!isOnlyFieldDetails.isOnlyField ||
+              containerName?.toLowerCase().includes('check your answer') ||
+              containerName?.toLowerCase().includes('declaration')) && (
+                <Heading className="govuk-heading-l" headingLevel={1}>
+                  {localizedVal(containerName, 'Assignment')}
+                </Heading>
+              )}
+            {shouldRemoveFormTag ? (
+              renderAssignmentCard()
+            ) : (
+              <form noValidate>{renderAssignmentCard()}</form>
+            )}
+            {!isUnAuthJourney() && (
+              <>
+                <p className='govuk-body'>
+                  <a
+                    href='https://www.tax.service.gov.uk/ask-hmrc/chat/child-benefit'
+                    className='govuk-link'
+                    rel='noreferrer noopener'
+                    target='_blank'
+                  >
+                    {t('ASK_HMRC_ONLINE')} {t('OPENS_IN_NEW_TAB')}
+                  </a>
+                </p>
+              </>
+            )}
+            {config?.serverConfig && config?.serverConfig?.nuanceEnabled &&
+              <ChatBot
+                config={() => ({
+                  serverConfig: {
+                    nuanceWebchat: config?.serverConfig?.nuanceWebchat,
+                    nuanceJavascript: config?.serverConfig?.nuanceJavascript,
+                    nuanceStylesheet: config?.serverConfig?.nuanceStylesheet
+                  }
+                })}
+                mdtpSessionID={mdtpSessionID}
+                nuanceID={nonceID}
+              />
+            }
           </MainWrapper>
-        </div>
-      )}
+        </div >
+      )
+      }
     </>
   );
 }

@@ -2,6 +2,7 @@ import React, { createElement } from 'react';
 import MainWrapper from '../../../BaseComponents/MainWrapper';
 import createPConnectComponent from '@pega/react-sdk-components/lib/bridge/react_pconnect';
 import ConditionalWrapper from '../../../helpers/formatters/ConditionalWrapper';
+import DetailsHeader from './DetailsHeader';
 
 export default function Details({ label, context, getPConnect }) {
   // Using inherited config as a test to see if this is the root Details on Claim Summary, or embedded for correct wrapping
@@ -12,7 +13,6 @@ export default function Details({ label, context, getPConnect }) {
     .map((configObject, index) =>
       createElement(createPConnectComponent(), {
         ...configObject,
-        // eslint-disable-next-line react/no-array-index-key
         key: index.toString()
       })
     );
@@ -38,11 +38,7 @@ export default function Details({ label, context, getPConnect }) {
       wrapper={childrenForWrap => <MainWrapper>{childrenForWrap}</MainWrapper>}
       childrenToWrap={
         <>
-          {label && context && (
-            <h1 className='govuk-heading-l'>
-              {PCore.getLocaleUtils().getLocaleValue(label, 'Assignment')}
-            </h1>
-          )}
+          {label && context && <DetailsHeader label={label} />}
           {children}
         </>
       }

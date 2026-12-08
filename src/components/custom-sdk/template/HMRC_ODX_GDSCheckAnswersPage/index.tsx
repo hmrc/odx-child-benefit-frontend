@@ -1,17 +1,16 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState, MutableRefObject } from 'react';
 import { getInstructions } from './utils';
 import type { PConnProps } from '@pega/react-sdk-components/lib/types/PConnProps';
 
 import './DefaultForm.css';
 
 import StyledHmrcOdxGdsCheckAnswersPageWrapper from './styles';
-import { isCHBJourney, isEduStartJourney, scrollToTop } from '../../../helpers/utils';
+import { isCHBJourney, isEduStartJourney, scrollToTop, isEdStartUnauthCase } from '../../../helpers/utils';
 
 interface HmrcOdxGdsCheckAnswersPageProps extends PConnProps {
   // If any, enter additional props that only exist on this componentName
   NumCols?: string;
   instructions?: string;
-  // eslint-disable-next-line react/no-unused-prop-types
   children: any[];
 }
 
@@ -45,13 +44,14 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
   }
 
   const arChildren = getPConnect().getChildren()[0].getPConnect().getChildren();
-  const dfChildren = arChildren.map((kid, idx) => {
-    kid.key = idx;
-    return getPConnect().createComponent(kid.getPConnect().getRawMetadata(), '', 1, {});
-  });
 
+  const dfChildren = arChildren.map((kid, idx) => (
+    <React.Fragment key={idx}>{getPConnect().createComponent(kid.getPConnect().getRawMetadata(), '', 1, {})}</React.Fragment>
+  ));
   // Create a ref to the mainer rendering container
-  const dfChildrenContainerRef = useRef(null);
+
+  const dfChildrenContainerRef: MutableRefObject<HTMLDivElement | null> = useRef(null);
+  const hiddenDivRef: MutableRefObject<HTMLDivElement | null> = useRef(null);
 
   // function getSummaryListRows(htmlString) {
   //   const parser = new DOMParser();
@@ -67,7 +67,6 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
   function navigateToStep(event, stepId, link) {
     event.preventDefault();
     link.style.pointerEvents = 'none';
-    // eslint-disable-next-line no-console
     console.log('navigation', stepId);
     const navigateToStepPromise = actions.navigateToStep(stepId, containerItemID);
 
@@ -75,11 +74,10 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
       .then(() => {
         //  navigate to step success handling
         scrollToTop();
-        console.log('navigation successful'); // eslint-disable-line
+        console.log('navigation successful');
       })
       .catch(error => {
         // navigate to step failure handling
-        // eslint-disable-next-line no-console
         console.log('Change link Navigation failed', error);
       })
       .finally(() => {
@@ -91,12 +89,15 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
     if (sessionStorage.getItem('isComingFromEduStartPages') === 'true') {
       sessionStorage.setItem('isEditMode', 'true');
       sessionStorage.setItem('isComingFromPortal', 'false');
+      sessionStorage.setItem('isAnsSaved', 'true');
       sessionStorage.setItem('isComingFromEduStartPages', 'false');
     }
   });
 
   const getDataPageNameForCYAId = () => {
     switch (true) {
+      case isEdStartUnauthCase():
+        return 'D_GetStepIdByApplicationAndAction';
       case isCHBJourney():
         return 'D_GetCurrentCYAStepID';
       case isEduStartJourney():
@@ -109,14 +110,8 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
   const getCYAStepId = (event, originalLink) => {
     let stepIDCYA;
     const stepId = originalLink.getAttribute('data-step-id');
-    const contextWorkarea = PCore.getContainerUtils().getActiveContainerItemName(
-      `${PCore.getConstants().APP.APP}/primary`
-    );
-    const currentFlowActionId = PCore.getStoreValue(
-      '.ID',
-      'caseInfo.assignments[0].actions[0]',
-      contextWorkarea
-    );
+    const contextWorkarea = PCore.getContainerUtils().getActiveContainerItemName(`${PCore.getConstants().APP.APP}/primary`);
+    const currentFlowActionId = PCore.getStoreValue('.ID', 'caseInfo.assignments[0].actions[0]', contextWorkarea);
     const options = {
       invalidateCache: true
     };
@@ -145,15 +140,13 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
         }
       })
       .catch(err => {
-        // eslint-disable-next-line no-console
         console.error(err);
       })
       .finally(() => {
-        navigateToStep(event, stepId, originalLink);
+        if (stepId) navigateToStep(event, stepId, originalLink);
       });
   };
 
-  // eslint-disable-next-line sonarjs/cognitive-complexity
   function updateHTML(htmlContent) {
     const parser = new DOMParser();
     const doc = parser.parseFromString(htmlContent, 'text/html');
@@ -177,7 +170,9 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
         const isCsV = (elem.children[1] as HTMLElement).dataset.isCsv;
         const emptyValue = (elem.children[1] as HTMLElement).dataset.emptyValue;
         if (isCsV === 'true') {
-          const csvItems = (elem as HTMLElement).children[1].textContent.split(',');
+          const child = (elem as HTMLElement).children[1];
+          const childTextContent = child?.textContent ?? '';
+          const csvItems = childTextContent.split(',');
           if (csvItems.length > 1) {
             (elem as HTMLElement).children[1].innerHTML = '';
             csvItems.forEach(item => {
@@ -217,7 +212,7 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
             getCYAStepId(event, originalLink);
           } else {
             const stepId = originalLink.getAttribute('data-step-id');
-            navigateToStep(event, stepId, originalLink);
+            if (stepId) navigateToStep(event, stepId, originalLink);
           }
         });
       }
@@ -232,42 +227,35 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
   }
 
   async function refreshView() {
-    // this will refresh the case view and load all required translations
-    try {
-      await pConn.getActionsApi().loadView(pConn.getCaseInfo()?.getKey(), pConn.getCurrentView(), {
-        autoDetectRefresh: true
-      });
-
-      // emit this event to reload the react component forcefully
-      PCore.getPubSubUtils().publish('forceRefreshRootComponent', {});
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error('Error in refreshView: ', error);
-    }
-
     setKey(previousKey => previousKey + 1);
   }
 
-  useEffect(() => {
-    PCore.getPubSubUtils().subscribe(
-      'languageToggleTriggered',
-      refreshView,
-      'languageToggleTriggered'
-    );
-
-    return () =>
-      PCore.getPubSubUtils().unsubscribe('languageToggleTriggered', 'languageToggleTriggered');
-  }, [getPConnect]);
+  const workStatus = PCore.getStore().getState().data[containerItemID].caseInfo.content.pyStatusWork !== undefined;
 
   useEffect(() => {
-    if (dfChildrenContainerRef.current) {
+    const pubSubUtils = PCore.getPubSubUtils();
+
+    if (workStatus) {
+      // Subscribe to 'forceRefreshRootComponent' if workStatus is true
+      pubSubUtils.subscribe('forceRefreshRootComponent', refreshView, 'forceRefreshRootComponent');
+    }
+
+    // Cleanup function to unsubscribe from the appropriate event
+    return () => {
+      if (workStatus) {
+        pubSubUtils.unsubscribe('forceRefreshRootComponent', 'forceRefreshRootComponent');
+      }
+    };
+  }, [workStatus, getPConnect]);
+
+  useEffect(() => {
+    if (dfChildrenContainerRef.current && hiddenDivRef.current) {
       const checkChildren = () => {
-        const container = dfChildrenContainerRef.current;
+        const container = hiddenDivRef.current;
         const summaryListElement = container?.querySelector('.govuk-summary-list');
-
         if (summaryListElement) {
           let htmlContent = '';
-          Array.from(container.children).forEach(child => {
+          Array.from(container?.children ?? []).forEach(child => {
             if (child instanceof HTMLElement) {
               if (child.tagName === 'H2' || child.tagName === 'H3') {
                 htmlContent += child.outerHTML;
@@ -278,15 +266,25 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
           });
 
           updateHTML(htmlContent);
-        } else {
-          // Retry until a child with the class "govuk-summary-list" is rendered
-          requestAnimationFrame(checkChildren);
         }
       };
-      // Added timeout to fix rendering issue, will remove this once enhancement story related to autocomplete value implemented
-      setTimeout(() => {
+
+      checkChildren();
+
+      // Set up MutationObserver to watch for changes in the hidden div
+      const observer = new MutationObserver(() => {
         checkChildren();
-      }, 500);
+      });
+
+      observer.observe(hiddenDivRef.current, {
+        childList: true,
+        subtree: true,
+        characterData: true
+      });
+
+      return () => {
+        observer.disconnect();
+      };
     }
   }, [dfChildren]);
 
@@ -296,12 +294,13 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
         {instructions && (
           <div className='psdk-default-form-instruction-text'>
             {/* server performs sanitization method for instructions html content */}
-            {/* eslint-disable react/no-danger */}
             <div key='instructions' dangerouslySetInnerHTML={{ __html: instructions }} />
           </div>
         )}
         <div ref={dfChildrenContainerRef} className={divClass}>
-          <div className='govuk-visually-hidden'>{dfChildren}</div>
+          <div ref={hiddenDivRef} className='govuk-visually-hidden'>
+            {dfChildren}
+          </div>
         </div>
       </>
     </StyledHmrcOdxGdsCheckAnswersPageWrapper>

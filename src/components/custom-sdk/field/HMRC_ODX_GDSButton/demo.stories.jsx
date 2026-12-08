@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import HmrcOdxGdsButton from './index.tsx';
 import { withKnobs } from '@storybook/addon-knobs';
-import { configProps } from './mock.stories';
+import { configProps } from './mock';
 
 export default {
   title: 'HmrcOdxGdsButton',
@@ -34,6 +34,12 @@ export const BaseHmrcOdxGdsButton = () => {
         },
         getStateProps: () => {
           return { value: '.name' };
+        },
+        getContextName: () => {
+          return 'HmrcOdxGdsButton';
+        },
+        setValue: (propName, theValue) => {
+          setValue(theValue);
         }
       };
     },

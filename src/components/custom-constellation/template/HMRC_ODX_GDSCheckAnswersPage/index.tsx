@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, MutableRefObject } from 'react';
 import { getInstructions } from './utils';
 import type { PConnProps } from '@pega/react-sdk-components/lib/types/PConnProps';
 
@@ -8,7 +8,6 @@ interface HmrcOdxGdsCheckAnswersPageProps extends PConnProps {
   // If any, enter additional props that only exist on this componentName
   NumCols?: string;
   instructions?: string;
-  // eslint-disable-next-line react/no-unused-prop-types
   children: Array<any>;
 }
 
@@ -36,13 +35,12 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
   }
 
   const arChildren = getPConnect().getChildren()[0].getPConnect().getChildren();
-  const dfChildren = arChildren.map((kid, idx) => {
-    kid.key = idx;
-    return getPConnect().createComponent(kid.getPConnect().getRawMetadata(), '', 1, {});
-  });
+  const dfChildren = arChildren.map((kid, idx) => (
+    <React.Fragment key={idx}>{getPConnect().createComponent(kid.getPConnect().getRawMetadata(), '', 1, {})}</React.Fragment>
+  ));
 
   // Create a ref to the mainer rendering container
-  const dfChildrenContainerRef = useRef(null);
+  const dfChildrenContainerRef: MutableRefObject<HTMLDivElement | null> = useRef(null);
 
   // function getSummaryListRows(htmlString) {
   //   const parser = new DOMParser();
@@ -133,6 +131,7 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
       // Access the DOM elements through the ref
       if (dfChildrenContainerRef.current && dfChildren && dfChildren.length > 0) {
         // Access the children of the container
+
         const children = dfChildrenContainerRef.current.children;
         // Check if children contain the expected content
         if (children && children.length > 0) {
@@ -149,7 +148,6 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
     }, 0);
 
     return () => clearTimeout(timerId); // Cleanup the timer
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dfChildren]);
 
   return (
@@ -158,7 +156,6 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
         {instructions && (
           <div className='psdk-default-form-instruction-text'>
             {/* server performs sanitization method for instructions html content */}
-            {/* eslint-disable react/no-danger */}
             <div key='instructions' dangerouslySetInnerHTML={{ __html: instructions }} />
           </div>
         )}

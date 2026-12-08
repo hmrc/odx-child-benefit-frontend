@@ -1,6 +1,6 @@
 import { withKnobs } from '@storybook/addon-knobs';
 
-import { caseOpConfig } from './mock.stories';
+import { caseOpConfig } from './mock';
 
 import HmrcOdxGdsTaskList from './index.tsx';
 

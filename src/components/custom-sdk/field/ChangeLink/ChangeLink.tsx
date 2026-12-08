@@ -21,11 +21,10 @@ const HmrcOdxChangeLink = props => {
     navigateToStepPromise
       .then(() => {
         //  navigate to step success handling
-        console.log('navigation successful'); // eslint-disable-line
+        console.log('navigation successful');
       })
       .catch(error => {
         // navigate to step failure handling
-        // eslint-disable-next-line no-console
         console.log('Change link Navigation failed', error);
       });
   };

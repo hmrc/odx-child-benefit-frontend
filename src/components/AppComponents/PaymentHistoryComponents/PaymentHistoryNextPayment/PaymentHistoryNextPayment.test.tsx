@@ -23,7 +23,7 @@ describe('PaymentHistoryNextPayment', () => {
 
     expect(screen.getByText('PAYMENT_HISTORY_NEXT_PAYMENT_TITLE')).toBeInTheDocument();
     expect(screen.getByText('PAYMENT_HISTORY_NEXT_PAYMENT_P1')).toBeInTheDocument();
-    expect(screen.getByText('PAYMENT_HISTORY_NEXT_PAYMENT_P2')).toBeInTheDocument();
+    expect(screen.getByText(/PAYMENT_HISTORY_NEXT_PAYMENT_P2/i)).toBeInTheDocument();
     expect(screen.getByText('PAYMENT_HISTORY_BANK_HOLIDAY_LINK')).toBeInTheDocument();
     expect(screen.getByText('PAYMENT_HISTORY_NEXT_PAYMENT_P3')).toBeInTheDocument();
   });

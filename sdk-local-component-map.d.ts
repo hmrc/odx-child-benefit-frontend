@@ -1,0 +1,53 @@
+export default localSdkComponentMap;
+declare namespace localSdkComponentMap {
+  export { CheckAnswers as HMRC_ODX_CheckAnswers };
+  export { ChangeLink as HMRC_ODX_ChangeLink };
+  export { MimicASentence as HMRC_ODX_MimicASentence };
+  export { TemplateDefaultForm as DefaultForm };
+  export { InfraAssignment as Assignment };
+  export { InfraAssignmentCard as AssignmentCard };
+  export { InfraActionButtons as ActionButtons };
+  export { InfraFlowContainer as FlowContainer };
+  export { FieldPhone as HMRC_ODX_PhoneNumber };
+  export { InfraView as View };
+  export { TemplateCaseView as CaseView };
+  export { FieldDropdown as Dropdown };
+  export {
+    TemplateFieldGroupTemplate as Group
+  };
+  export { TemplateDetails as Details };
+  export { InfraViewContainer as ViewContainer };
+  export { RichText };
+  export { HmrcOdxGdsInfoPanel as HMRC_ODX_GDSInfoPanel };
+  export { HmrcOdxGdsSummaryCard as HMRC_ODX_GDSSummaryCard };
+  export { HmrcOdxGdsButton as HMRC_ODX_GDSButton };
+  export { HmrcOdxComplexQuestionExplanation as HMRC_ODX_ComplexQuestionExplanation };
+  export { HmrcOdxGdsTextPresentation as HMRC_ODX_GDSTextPresentation };
+  export { HmrcOdxGdsTaskListTemplate as HMRC_ODX_GDSTaskListTemplate };
+  export { HmrcOdxSectionBased as HMRC_ODX_sectionBased };
+  export { HmrcOdxGdsCheckAnswersPage as HMRC_ODX_GDSCheckAnswersPage };
+}
+import CheckAnswers from './src/components/custom-sdk/template/CheckAnswers/';
+import ChangeLink from './src/components/custom-sdk/field/ChangeLink/';
+import MimicASentence from './src/components/custom-sdk/template/MimicASentence/';
+import TemplateDefaultForm from './src/components/override-sdk/template/DefaultForm/';
+import InfraAssignment from './src/components/override-sdk/infra/Assignment/';
+import InfraAssignmentCard from './src/components/override-sdk/infra/AssignmentCard/';
+import InfraActionButtons from './src/components/override-sdk/infra/ActionButtons/';
+import InfraFlowContainer from './src/components/override-sdk/infra/FlowContainer/';
+import FieldPhone from './src/components/override-sdk/field/Phone/';
+import InfraView from './src/components/override-sdk/infra/View/';
+import TemplateCaseView from './src/components/override-sdk/template/CaseView/';
+import FieldDropdown from './src/components/override-sdk/field/Dropdown/';
+import TemplateFieldGroupTemplate from './src/components/override-sdk/template/FieldGroupTemplate/';
+import TemplateDetails from './src/components/override-sdk/template/Details/';
+import InfraViewContainer from './src/components/override-sdk/infra/ViewContainer/';
+import RichText from './src/components/override-sdk/field/RichText/';
+import HmrcOdxGdsInfoPanel from './src/components/custom-sdk/template/HMRC_ODX_GDSInfoPanel/';
+import HmrcOdxGdsSummaryCard from './src/components/custom-sdk/template/HMRC_ODX_GDSSummaryCard/';
+import HmrcOdxGdsButton from './src/components/custom-sdk/field/HMRC_ODX_GDSButton/';
+import HmrcOdxComplexQuestionExplanation from './src/components/custom-sdk/field/HMRC_ODX_ComplexQuestionExplanation/';
+import HmrcOdxGdsTextPresentation from './src/components/custom-sdk/field/HMRC_ODX_GDSTextPresentation/';
+import HmrcOdxGdsTaskListTemplate from './src/components/custom-sdk/template/HMRC_ODX_GDSTaskListTemplate/';
+import HmrcOdxSectionBased from './src/components/custom-sdk/template/HMRC_ODX_sectionBased/';
+import HmrcOdxGdsCheckAnswersPage from './src/components/custom-sdk/template/HMRC_ODX_GDSCheckAnswersPage/';

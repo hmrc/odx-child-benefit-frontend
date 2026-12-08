@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import {
   Input,
   FieldValueList,
-  Text,
+  Text as CosmosText,
   EmailDisplay,
   PhoneDisplay,
   URLDisplay
@@ -142,9 +142,9 @@ const HmrcOdxGdsTextPresentation = props => {
   if (displayMode === 'STACKED_LARGE_VAL') {
     const isValDefined = typeof value !== 'undefined' && value !== '';
     const val = isValDefined ? (
-      <Text variant='h1' as='span'>
+      <CosmosText variant='h1' as='span'>
         {value}
-      </Text>
+      </CosmosText>
     ) : (
       ''
     );

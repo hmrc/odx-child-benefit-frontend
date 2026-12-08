@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import StartClaim from './StartClaim';
 import PortalPage from './PortalPage';
 import setPageTitle from '../../components/helpers/setPageTitleHelpers';
+import useResetFocus from '../../components/helpers/hooks/resetFocus';
 
 declare const PCore: any;
 
@@ -93,10 +94,23 @@ export default function Landing({
   function fetchSubmittedClaimsData() {
     const operatorId = PCore.getEnvironmentInfo().getOperatorIdentifier();
     PCore.getDataPageUtils()
-      .getDataAsync('D_ClaimantSubmittedEdStartCases', 'root', { OperatorId: operatorId })
+      .getDataAsync(
+        'D_ClaimantSubmittedEdStartCases',
+        'root',
+        { OperatorId: operatorId },
+        {},
+        {},
+        { invalidateCache: true }
+      )
       .then(resp => {
         const filteredCases = getClaims(resp.data.slice(0, 10), 'VIEW_REQUEST');
-        setSubmittedClaims(filteredCases);
+
+        const updatedData = filteredCases.map(item => ({
+          ...item,
+          operatorId
+        }));
+
+        setSubmittedClaims(updatedData);
       })
       .finally(() => setLoadingSubmittedClaims(false));
   }
@@ -121,6 +135,8 @@ export default function Landing({
     fetchInProgressClaimsData();
     fetchSubmittedClaimsData();
   }, []);
+
+  useResetFocus([showStartClaim, showPortalPageDefault]);
 
   return (
     !loadingInProgressClaims &&

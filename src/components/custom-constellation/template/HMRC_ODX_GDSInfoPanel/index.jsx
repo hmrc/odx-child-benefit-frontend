@@ -20,7 +20,6 @@ export default function HmrcOdxGdsInfoPanel(props) {
     .map((configObject, index) =>
       createElement(createPConnectComponent(), {
         ...configObject,
-        // eslint-disable-next-line react/no-array-index-key
         key: index.toString()
       })
     );
@@ -33,7 +32,6 @@ export default function HmrcOdxGdsInfoPanel(props) {
     case '2':
       panelTitle = t('WARNING');
       break;
-    // eslint-disable-next-line default-case-last
     default:
     case '3':
       panelTitle = t('SUCCESS');

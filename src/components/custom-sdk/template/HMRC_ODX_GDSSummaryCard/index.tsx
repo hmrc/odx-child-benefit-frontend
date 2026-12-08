@@ -7,7 +7,8 @@ import StyledHmrcOdxGdsSummaryCardWrapper from './styles';
 
 export default function HmrcOdxGdsSummaryCard(props) {
   const { children, NumCols, sectionHeader, getPConnect, useType } = props;
-
+  const translationDataPage = props.localizationBaseClass;
+  const localePath = props.localePath;
   const containerItemID = getPConnect().getContextName();
   const [pageReference, setPageReference] = useState('');
   const { t } = useTranslation();
@@ -33,13 +34,7 @@ export default function HmrcOdxGdsSummaryCard(props) {
   }
   const [childName, setChildName] = useState(itemName);
 
-  useEffect(() => {
-    return () => {
-      sessionStorage.setItem('isChildSummaryScreen', 'false');
-    };
-  }, []);
-
-  useEffect(() => {
+  const refreshElements = () => {
     const elms: string[] = [];
     let finalELms: string[] = [];
     const region = children[0] ? children[0].props.getPConnect() : null;
@@ -47,6 +42,8 @@ export default function HmrcOdxGdsSummaryCard(props) {
     if (region?.getChildren()) {
       region.getChildren().forEach(child => {
         child.getPConnect().setInheritedProp('readOnly', true);
+        const temp = {};
+        child.getPConnect().getConfigProps(temp);
         elms.push(child.getPConnect().getComponent());
         if (useType === 1) {
           finalELms = elms.slice(0, -1);
@@ -56,13 +53,31 @@ export default function HmrcOdxGdsSummaryCard(props) {
       });
       setFormElms(finalELms);
     }
-  }, [children[0]]);
+  };
 
-  const [formattedValues, setFormattedValues] = useState([]);
+  useEffect(() => {
+    PCore.getPubSubUtils().subscribe(
+      'forceRefreshRootComponent',
+      refreshElements,
+      'forceRefreshRootComponent'
+    );
+    return () => {
+      sessionStorage.setItem('isChildSummaryScreen', 'false');
+      PCore.getPubSubUtils().unsubscribe('forceRefreshRootComponent', 'forceRefreshRootComponent');
+    };
+  }, []);
+
+  const lang = sessionStorage.getItem('rsdk_locale')?.substring(0, 2) || 'en';
+
+  useEffect(() => {
+    refreshElements();
+  }, [children[0], lang]);
+
+  const [formattedValues, setFormattedValues] = useState<string[]>([]);
 
   useEffect(() => {
     // Populate formattedValues array when formElms change
-    const values = formElms.map(field => {
+    const values: string[] = formElms.map(field => {
       let formattedValue = '';
 
       formattedValue =
@@ -74,7 +89,7 @@ export default function HmrcOdxGdsSummaryCard(props) {
     });
 
     setFormattedValues(values);
-  }, [formElms]);
+  }, [formElms, children]);
 
   useEffect(() => {
     formElms.forEach(field => {
@@ -169,12 +184,19 @@ export default function HmrcOdxGdsSummaryCard(props) {
             <dl className='govuk-summary-list'>
               {formElms.map((field, index) => {
                 const key = new Date().getTime() + index;
-
                 return (
                   <Fragment key={key}>
                     <div className='govuk-summary-list__row'>
                       <dt className='govuk-summary-list__key'>{(field as any).props.label}</dt>
-                      <dd className='govuk-summary-list__value'>{formattedValues[index]}</dd>
+                      <dd className='govuk-summary-list__value'>
+                        {localePath && translationDataPage
+                          ? PCore.getLocaleUtils().getLocaleValue(
+                              formattedValues[index],
+                              localePath,
+                              translationDataPage
+                            )
+                          : formattedValues[index]}
+                      </dd>
                     </div>
                   </Fragment>
                 );

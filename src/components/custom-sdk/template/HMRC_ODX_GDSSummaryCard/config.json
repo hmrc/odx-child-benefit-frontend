@@ -22,6 +22,16 @@
       "format": "CONTENTPICKER"
     },
     {
+      "name": "localizationBaseClass",
+      "label": "Localization Base Class",
+      "format": "TEXT"
+    },
+    {
+      "name": "localePath",
+      "label": "Locale Path",
+      "format": "TEXT"
+    },
+    {
       "label": "Conditions",
       "format": "GROUP",
       "properties": [

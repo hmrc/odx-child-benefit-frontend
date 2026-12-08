@@ -15,41 +15,51 @@ export default function useIsOnlyField(callerDisplayOrder = null, refreshTrigger
   });
 
   useEffect(() => {
-    if (PCore.getStoreValue('displayAsSingleQuestion', '', 'app') && DFContext.DFName === -1) {
-      defaultOnlyFieldDetails.isOnlyField = true;
-      setOnlyFieldDetails(defaultOnlyFieldDetails);
-    }
-
-    // Checks to see if the closest parent default form of the current element is in the SingleQuestionDisplayDFStack
-    // If it is, display this element as if it's a single field IF it's the first element in the form. (Driven by the display order it has been given)
-    if (DFContext.displayAsSingleQuestion) {
-      defaultOnlyFieldDetails.isOnlyField =
-        callerDisplayOrder === '0' ? DFContext.displayAsSingleQuestion : false;
-    }
-    // Otherwise, use the Assignment context's singleQuestion page value, to fall back to the original logic (checking number of editable fields);
-    else {
-      defaultOnlyFieldDetails.overrideLabel = DFContext.OverrideLabelValue;
-      const pageHasNonEditableField = PCore.getStoreValue('pageHasNonEdtiableField', '', 'app');
-      const context = PCore.getContainerUtils().getActiveContainerItemName(
-        `${PCore.getConstants().APP.APP}/primary`
-      );
-      const editableFieldsCount = PCore.getFormUtils().getEditableFields(
-        PCore.getContainerUtils().getActiveContainerItemContext(`${context}/workarea`)
-      ).length;
-
-      if (editableFieldsCount === 1 && !pageHasNonEditableField) {
+    const fetchData = async () => {
+      if (
+        (await PCore.getStoreValue('displayAsSingleQuestion', '', 'app')) &&
+        DFContext.DFName === -1
+      ) {
         defaultOnlyFieldDetails.isOnlyField = true;
-      } else if (DFContext.DFName !== -1) {
-        defaultOnlyFieldDetails.isOnlyField = false;
-      } else {
-        defaultOnlyFieldDetails.isOnlyField = !!PCore.getStoreValue(
-          'displayAsSingleQuestion',
+        setOnlyFieldDetails(defaultOnlyFieldDetails);
+      }
+      // Checks to see if the closest parent default form of the current element is in the SingleQuestionDisplayDFStack
+      // If it is, display this element as if it's a single field IF it's the first element in the form. (Driven by the display order it has been given)
+      else if (DFContext.displayAsSingleQuestion) {
+        defaultOnlyFieldDetails.isOnlyField =
+          callerDisplayOrder === '0' ? DFContext.displayAsSingleQuestion : false;
+      }
+      // Otherwise, use the Assignment context's singleQuestion page value, to fall back to the original logic (checking number of editable fields);
+      else {
+        defaultOnlyFieldDetails.overrideLabel = DFContext.OverrideLabelValue;
+        const pageHasNonEditableField = await PCore.getStoreValue(
+          'pageHasNonEdtiableField',
           '',
           'app'
         );
+        const context = await PCore.getContainerUtils().getActiveContainerItemName(
+          `${PCore.getConstants().APP.APP}/primary`
+        );
+        const editableFieldsCount = await PCore.getFormUtils().getEditableFields(
+          await PCore.getContainerUtils().getActiveContainerItemContext(`${context}/workarea`)
+        ).length;
+
+        if (editableFieldsCount === 1 && !pageHasNonEditableField) {
+          defaultOnlyFieldDetails.isOnlyField = true;
+        } else if (DFContext.DFName !== -1) {
+          defaultOnlyFieldDetails.isOnlyField = false;
+        } else {
+          defaultOnlyFieldDetails.isOnlyField = !!(await PCore.getStoreValue(
+            'displayAsSingleQuestion',
+            '',
+            'app'
+          ));
+        }
       }
-    }
-    setOnlyFieldDetails(defaultOnlyFieldDetails);
+
+      setOnlyFieldDetails(defaultOnlyFieldDetails);
+    };
+    fetchData();
   }, [refreshTrigger]);
 
   return onlyFieldDetails;

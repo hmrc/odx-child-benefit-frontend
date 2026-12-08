@@ -1,70 +1,108 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { scrollToTop, getServiceShutteredStatus } from '../../components/helpers/utils';
 import { useTranslation } from 'react-i18next';
-import Button from '../../components/BaseComponents/Button/Button';
-import WarningText from '../../components/BaseComponents/GDSWarningText/WarningText';
 import useDateTimeFormatter from '../../components/helpers/hooks/useDateTimeFormatter';
+import C11nEnv from '@pega/pcore-pconnect-typedefs/interpreter/c11n-env';
+import { DecisionNoticeType } from './EducationStartType';
+import { SummaryCard, WarningText, Heading } from 'hmrc-gds-react-components';
 
 declare const PCore: any;
 
-type NoticeDetailsType = {
-  DocumentContentHTML: string;
+interface ChildType {
+  firstName?: string;
+  lastName?: string;
+  dob?: string;
+}
+
+interface RowDetailsType {
+  pzInsKey: string;
+  pyAssignmentID: string;
+  [key: string]: any;
+}
+
+interface ClaimItemType {
+  claimRef: string;
+  dateCreated: string;
+  dateUpdated?: string;
+  actionButton: 'CONTINUE_REQUEST' | 'VIEW_REQUEST';
+  viewDecisionNotice?: boolean;
+  rowDetails: RowDetailsType;
+  operatorId?: string;
+  children: ChildType[];
+}
+
+type CasesType = ClaimItemType[];
+
+interface ClaimsListProps {
+  thePConn?: C11nEnv;
+  cases: CasesType;
+  title: string;
+  fieldType?: string;
+  rowClickAction?: 'OpenCase' | 'OpenAssignment';
+  setShowLandingPage?: (show: boolean) => void;
+  setShutterServicePage?: (status: boolean) => void;
+  setShowDecisionNotice?: (decisionNotice: DecisionNoticeType) => void;
+}
+
+type CaseDataItemType = {
+  FieldValue: string; // extensionDate or childName as string always
 };
 
-export default function ClaimsList(props) {
-  const {
-    thePConn,
-    cases,
-    title,
-    fieldType,
-    rowClickAction,
-    setShutterServicePage,
-    setShowLandingPage
-  } = props;
+type UserDetailsResponseType = {
+  data: CaseDataItemType[];
+};
+
+export default function ClaimsList(props: ClaimsListProps) {
+  const { thePConn, cases, title, rowClickAction, setShutterServicePage, setShowLandingPage, setShowDecisionNotice } = props;
   const { t } = useTranslation();
   const { formatDate, getFormattedDate } = useDateTimeFormatter();
-
   const containerManger = thePConn?.getContainerManager();
-  const locale = PCore.getEnvironmentInfo().locale.replaceAll('-', '_');
-  const docIDForDecisionNotice = locale.toLowerCase() !== 'en_gb' ? 'ESDN0002' : 'ESDN0001';
 
-  function viewDecisionWindow(e: React.MouseEvent<HTMLAnchorElement>, currentCaseId: string) {
+  function handleViewDecisionNotice(e: React.MouseEvent<HTMLAnchorElement>, currentCaseId: string, operatorId: string) {
     e.preventDefault();
 
     const options = {
       invalidateCache: true
     };
-    PCore.getDataPageUtils()
-      .getPageDataAsync(
-        'D_DocumentContent',
-        'root',
-        {
-          DocumentID: docIDForDecisionNotice,
-          Locale: locale,
-          CaseID: currentCaseId
-        },
-        options
-      )
-      .then((noticeDetails: NoticeDetailsType) => {
-        const newWindow = window.open('', '_blank');
-        newWindow.document.write(noticeDetails.DocumentContentHTML);
-        newWindow.document.close();
-      })
-      .catch((err: Error) => {
-        // eslint-disable-next-line no-console
-        console.error(err);
-      });
+
+    try {
+      PCore.getDataPageUtils()
+        .getDataAsync(
+          'D_GetCaseData',
+          'root',
+          {
+            CaseID: currentCaseId,
+            OperatorID: operatorId,
+            Action: 'EdStartDecisionNotice'
+          },
+          {},
+          {},
+          options
+        )
+        .then((userDetails: UserDetailsResponseType) => {
+          setShowDecisionNotice({
+            showPage: true,
+            extensionDate: userDetails?.data?.[1]?.FieldValue,
+            childName: userDetails?.data?.[0]?.FieldValue
+          });
+        })
+        .catch((error: Error) => {
+          console.error('Error in D_GetCaseData:', error);
+        })
+        .finally(() => {
+          console.log('D_GetCaseData call completed');
+        });
+    } catch (err) {
+      console.error('Unexpected error with D_GetCaseData:', err);
+    }
   }
 
   const resetContainer = () => {
-    const context = PCore.getContainerUtils().getActiveContainerItemName(
-      `${PCore.getConstants().APP.APP}/primary`
-    );
+    const context = PCore.getContainerUtils().getActiveContainerItemName(`${PCore.getConstants().APP.APP}/primary`);
     containerManger?.resetContainers({
       context: 'app',
       name: 'primary',
-      containerItems: [context]
+      containerItemID: context
     });
   };
 
@@ -86,16 +124,18 @@ export default function ClaimsList(props) {
     sessionStorage.setItem('isComingFromPortal', 'true');
     sessionStorage.setItem('isEditMode', 'true');
     sessionStorage.removeItem('stepIDCYA');
+    sessionStorage.setItem('isAnsSaved', 'true');
 
     if (rowClickAction === 'OpenAssignment') {
       resetContainer();
       const openAssignmentOptions = { containerName: container };
+
       PCore.getMashupApi()
         .openAssignment(pyAssignmentID, target, openAssignmentOptions)
         .then(() => {
           openPegaPortalPage();
         })
-        .catch((err: Error) => console.log('Error : ', err)); // eslint-disable-line no-console
+        .catch((err: Error) => console.log('Error : ', err));
     } else if (rowClickAction === 'OpenCase') {
       const status = await getServiceShutteredStatus();
       if (status) {
@@ -111,18 +151,16 @@ export default function ClaimsList(props) {
   }
 
   const claimHeading = (firstName: string, lastName: string) =>
-    firstName && lastName
-      ? `${t('EXTENSION_REQUESTS_FOR')} ${firstName} ${lastName}`
-      : `${t('EXTENSION_REQUESTS')}`;
+    firstName && lastName ? `${t('EXTENSION_REQUESTS_FOR')} ${firstName} ${lastName}` : `${t('EXTENSION_REQUESTS')}`;
 
   function claimHiddenText(firstName, lastName, claimItem) {
     if (!firstName && !lastName) {
-      return `${t('CREATED')} ${getFormattedDate(claimItem.dateCreated)}`;
+      return `${t('CREATED')} ${getFormattedDate(claimItem?.dateCreated)}`;
     }
   }
 
   function appendHiddenChildDetails(childName: string, claimItem, actionButton) {
-    const getFormattedTimestamp = () => `${getFormattedDate(claimItem.dateCreated)}`;
+    const getFormattedTimestamp = () => `${getFormattedDate(claimItem?.dateCreated)}`;
 
     return (
       <>
@@ -147,114 +185,69 @@ export default function ClaimsList(props) {
     );
   }
 
-  const renderSummaryListRow = (claimItem, fieldTypeValue) => {
-    const isCreatedOrSubmitted =
-      fieldTypeValue === t('CREATED') || fieldTypeValue === t('SUBMITTED');
-    const isLastSaved = fieldTypeValue === t('LAST_SAVED');
-
-    return (
-      <div className='govuk-summary-list__row'>
-        <dt className='govuk-summary-list__key'>{fieldTypeValue}</dt>
-        <dd className='govuk-summary-list__value'>
-          {isCreatedOrSubmitted && !isLastSaved && getFormattedDate(claimItem.dateCreated)}
-          {isLastSaved && getFormattedDate(claimItem.dateUpdated)}
-        </dd>
-      </div>
-    );
-  };
-
-  const fieldTypeRow = claimItem => {
-    if (fieldType === t('CREATED')) {
-      return renderSummaryListRow(claimItem, t('CREATED'));
-    } else if (fieldType === t('SUBMITTED')) {
-      return renderSummaryListRow(claimItem, t('SUBMITTED'));
-    }
-  };
-
-  function renderChildDetails(claimItem) {
-    return claimItem.children.map(child => (
-      <React.Fragment key={child?.firstName}>
-        <h3 className='govuk-heading-m'>
-          {claimHeading(child?.firstName, child?.lastName)}
-          {!child?.firstName && !child?.lastName ? (
-            <span className='govuk-visually-hidden'>
-              {claimHiddenText(child?.firstName, child?.lastName, claimItem)}{' '}
-            </span>
-          ) : null}
-        </h3>
-        <dl className='govuk-summary-list'>
-          {child?.dob && (
-            <div className='govuk-summary-list__row'>
-              <dt className='govuk-summary-list__key'>{t('DATE_OF_BIRTH')}</dt>
-              <dd className='govuk-summary-list__value'>{formatDate(child.dob)}</dd>
-            </div>
-          )}
-          {fieldTypeRow(claimItem)}
-          {claimItem.actionButton === 'CONTINUE_REQUEST' &&
-            renderSummaryListRow(claimItem, t('LAST_SAVED'))}
-        </dl>
-
-        <Button
-          variant='secondary'
-          onClick={e => {
-            _rowClick(e, claimItem.rowDetails);
-          }}
-        >
-          {t(claimItem.actionButton)}{' '}
-          {appendHiddenChildDetails(
-            `${child?.firstName} ${child?.lastName}`,
-            claimItem,
-            claimItem.actionButton
-          )}
-        </Button>
-
-        {claimItem.viewDecisionNotice && (
-          <div className='govuk-body'>
-            <a
-              className='govuk-link'
-              href='#'
-              onClick={e => viewDecisionWindow(e, claimItem.rowDetails.pzInsKey)}
-              target='_blank'
-              rel='noreferrer noopener'
-            >
-              {t('VIEW_DECISION_NOTICE')}{' '}
-              {appendHiddenChildDetails(
-                `${child?.firstName} ${child?.lastName}`,
-                claimItem,
-                claimItem.actionButton
-              )}{' '}
-              {t('OPENS_IN_NEW_TAB')}{' '}
-            </a>
-          </div>
-        )}
-      </React.Fragment>
-    ));
-  }
-
   return (
     <>
-      <h2
-        className={`govuk-heading-l ${title === t('SUBMITTED_REQUESTS') ? 'govuk-!-padding-top-4' : ''}`}
-      >
-        {title}
-      </h2>
-      {title === t('REQUESTS_IN_PROGRESS') && (
-        <WarningText className='govuk-body'>{t('EDSTART_PORTAL_WARNING_TEXT')}</WarningText>
-      )}
-
+      <Heading headingLevel={2} className={`govuk-heading-l ${title === t('SUBMITTED_REQUESTS') ? 'govuk-!-padding-top-4' : ''}`}>{title}</Heading>
+      {title === t('SAVED_REQUEST') && (<WarningText iconFallbackText={t('GDS_INFO_WARNING')}>{t('EDSTART_PORTAL_WARNING_TEXT')}</WarningText>)}
       {cases.map(claimItem => (
-        <React.Fragment key={claimItem.claimRef}>{renderChildDetails(claimItem)}</React.Fragment>
+        <>
+          {claimItem.children.map(child => (
+            <SummaryCard.Root key={claimItem.claimRef}>
+              <SummaryCard.Header>
+                <SummaryCard.Title>
+                  <>
+                    {claimHeading(child?.firstName, child?.lastName)}
+                    {!child?.firstName && !child?.lastName ? (
+                      <span className='govuk-visually-hidden'>{claimHiddenText(child?.firstName, child?.lastName, claimItem)}</span>
+                    ) : null}
+                  </>
+                </SummaryCard.Title>
+                <SummaryCard.HeaderActionsList>
+                  <SummaryCard.HeaderActionsListItem>
+                    <SummaryCard.HeaderActionLink href='#' onClick={e => _rowClick(e, claimItem.rowDetails)}>
+                      {t(claimItem.actionButton)}{' '}
+                      {appendHiddenChildDetails(`${child?.firstName} ${child?.lastName}`, claimItem, claimItem.actionButton)}
+                    </SummaryCard.HeaderActionLink>
+                  </SummaryCard.HeaderActionsListItem>
+                  {claimItem.viewDecisionNotice && (
+                    <SummaryCard.HeaderActionsListItem>
+                      <SummaryCard.HeaderActionLink
+                        href='#'
+                        onClick={e => handleViewDecisionNotice(e, claimItem.rowDetails.pzInsKey, claimItem.operatorId)}
+                      >
+                        {t('VIEW_DECISION_NOTICE')}{' '}
+                        {appendHiddenChildDetails(`${child?.firstName} ${child?.lastName}`, claimItem, claimItem.actionButton)}
+                      </SummaryCard.HeaderActionLink>
+                    </SummaryCard.HeaderActionsListItem>
+                  )}
+                </SummaryCard.HeaderActionsList>
+              </SummaryCard.Header>
+
+              <SummaryCard.Content>
+                {child?.dob && (
+                  <SummaryCard.Row>
+                    <SummaryCard.Term>{t('DATE_OF_BIRTH')}</SummaryCard.Term>
+
+                    <SummaryCard.Value>{formatDate(child?.dob)}</SummaryCard.Value>
+                  </SummaryCard.Row>
+                )}
+
+                <SummaryCard.Row>
+                  <SummaryCard.Term>{t('CREATED')}</SummaryCard.Term>
+
+                  <SummaryCard.Value>{getFormattedDate(claimItem?.dateCreated)}</SummaryCard.Value>
+                </SummaryCard.Row>
+
+                <SummaryCard.Row>
+                  <SummaryCard.Term>{t('LAST_SAVED')}</SummaryCard.Term>
+
+                  <SummaryCard.Value>{getFormattedDate(claimItem.dateUpdated)}</SummaryCard.Value>
+                </SummaryCard.Row>
+              </SummaryCard.Content>
+            </SummaryCard.Root>
+          ))}
+        </>
       ))}
     </>
   );
 }
-
-ClaimsList.propTypes = {
-  thePConn: PropTypes.object,
-  cases: PropTypes.array,
-  title: PropTypes.string,
-  fieldType: PropTypes.string,
-  rowClickAction: PropTypes.oneOf(['OpenCase', 'OpenAssignment']),
-  setShowLandingPage: PropTypes.func,
-  setShutterServicePage: PropTypes.func
-};

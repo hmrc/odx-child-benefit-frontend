@@ -1,22 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AppHeader from '../../../components/AppComponents/AppHeader';
-import AppFooter from '../../../components/AppComponents/AppFooter';
+import PageLayout from '../../../components/AppComponents/PageLayout';
 import { useTranslation } from 'react-i18next';
 import MainWrapper from '../../../components/BaseComponents/MainWrapper';
-import RadioButtons from '../../../components/BaseComponents/RadioButtons/RadioButtons';
 import '../../../../assets/css/appStyles.scss';
-import StaticPageErrorSummary from '../ErrorSummary';
+import { ErrorSummary, RadioButtonGroup } from 'hmrc-gds-react-components';
+import { ChatBot } from 'hmrc-odx-features-and-functions';
 import setPageTitle from '../../../components/helpers/setPageTitleHelpers';
 import useTranslatedStaticPageError from '../../../components/helpers/hooks/useTranslatedStaticPageError';
-import LanguageToggle from '../../../components/AppComponents/LanguageToggle';
+import { mdtpSessionID, nonceID } from '../../../components/helpers/constants';
+import { nuanceConfig, } from '../../../components/helpers/utils';
+import useNuanceConfig from '../../../components/helpers/hooks/useNuanceConfig';
+import useClearChatBotSession from '../../../components/helpers/hooks/useChatBotSession';
 
 export default function RecentlyClaimedChildBenefit() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [errorMsg, setErrorMsg] = useState('');
-  const errorHref = `#serviceType`;
+  const serviceTypeId = 'serviceType';
   const lang = sessionStorage.getItem('rsdk_locale')?.substring(0, 2) || 'en';
+  // Initialize Nuance config with custom hook
+  const { config } = useNuanceConfig({ pageMarker: '38381790' });
+
+  // clear chatbot session when leaving this page
+  useClearChatBotSession();
 
   const translatedError = useTranslatedStaticPageError(
     'SELECT_CHILD_BENEFIT_SERVICE',
@@ -62,6 +69,10 @@ export default function RecentlyClaimedChildBenefit() {
     }
   ];
 
+  function resetError() {
+    setErrorMsg('');
+  }
+
   function routeToService() {
     const selectedOption = document.querySelector('input[name="serviceType"]:checked');
     if (selectedOption) {
@@ -96,36 +107,59 @@ export default function RecentlyClaimedChildBenefit() {
       setErrorMsg(t('SELECT_CHILD_BENEFIT_SERVICE'));
     }
   }
+
+  useEffect(() => {
+    if (config) {
+      nuanceConfig(config);
+    }
+  }, [config]);
+
+  const errorMessageDetails = [{ message: translatedError, targetFieldId: serviceTypeId }];
   return (
     <>
-      <AppHeader appname={t('CLAIM_CHILD_BENEFIT')} />
-      <div className='govuk-width-container'>
-        <LanguageToggle />
+      <PageLayout appname={t('CLAIM_CHILD_BENEFIT')} serviceLink='ua' >
         <MainWrapper>
-          <StaticPageErrorSummary errorSummary={translatedError} linkHref={errorHref} />
-          <form>
-            <RadioButtons
+          {errorMsg.length > 0 && (
+            <ErrorSummary
+              errorDetails={errorMessageDetails}
+              heading={t('THERE_IS_A_PROBLEM')}
+              autoMoveFocus
+            />
+          )}
+          <form
+            onSubmit={e => {
+              e.preventDefault();
+              routeToService();
+            }}
+          >
+            <RadioButtonGroup
               name='serviceType'
-              displayInline={false}
+              id={serviceTypeId}
               value=''
-              useSmallRadios={false}
               options={radioOptions}
               label={t('WHICH_CHBS_DO_YOU_WANT_TO_USE')}
               legendIsHeading
               errorText={translatedError}
-            ></RadioButtons>
+              errorPrefix={t('ERROR')}
+            ></RadioButtonGroup>
             <button
               className='govuk-button'
               data-module='govuk-button'
-              onClick={routeToService}
-              type='button'
+              onClick={resetError}
+              type='submit'
             >
               {t('CONTINUE')}
             </button>
           </form>
         </MainWrapper>
-      </div>
-      <AppFooter />
+        {config?.serverConfig && config?.serverConfig?.nuanceEnabled && (
+          <ChatBot
+            config={() => nuanceConfig(config)}
+            mdtpSessionID={mdtpSessionID}
+            nuanceID={nonceID}
+          />
+        )}
+      </PageLayout>
     </>
   );
 }

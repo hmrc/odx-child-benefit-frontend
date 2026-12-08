@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { withKnobs } from '@storybook/addon-knobs';
 
-import { stateProps, configProps } from './mock.stories';
+import { stateProps, configProps } from './mock';
 
 import HmrcOdxGdsButton from './index.jsx';
 

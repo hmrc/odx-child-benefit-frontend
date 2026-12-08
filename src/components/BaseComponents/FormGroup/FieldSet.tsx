@@ -20,34 +20,29 @@ export default function FieldSet({
 }) {
   const { t } = useTranslation();
   const { instructionText } = useContext(DefaultFormContext);
-
   const { errorMsgs } = useContext(ErrorMsgContext);
   const [errMessage, setErrorMessage] = useState(errorText);
-
+  const childIsCheckbox = children?.props?.className === 'govuk-checkboxes';
   useEffect(() => {
+    if (!errorText && !childIsCheckbox && !errMessage) return;
     const found = checkErrorMsgs(errorMsgs, name);
-
-    if (found && !errorText && !(errorMsgs.length > 1)) {
+    if (found && !(errorMsgs.length > 1)) {
       setErrorMessage(found?.message.message);
     } else {
       setErrorMessage(errorText);
     }
   }, [errorText, errorMsgs]);
-
   const formGroupDivClasses =
     `govuk-form-group ${errMessage || errorText ? 'govuk-form-group--error' : ''}`.trim();
   let legendClasses =
     ` ${legendIsHeading ? 'govuk-fieldset__legend govuk-fieldset__legend--l' : 'govuk-label govuk-label--m'}`.trim();
-
   // to updte legend style for Autocomplete
   legendClasses = isAutoCompleteField && !legendIsHeading ? 'govuk-label' : legendClasses;
   legendClasses =
     isAutoCompleteField && legendIsHeading
       ? 'govuk-fieldset__legend govuk-fieldset__legend--l'
       : legendClasses;
-
   const hintTextExists = !['none', '', null, undefined].includes(hintText);
-
   // TODO Reconsider how to generate hintID and errorID for aria-described by
   const describedByIDs: string[] = [];
   const hintID = `${name}-hint`;
@@ -60,7 +55,6 @@ export default function FieldSet({
   }
   const ariaDescBy =
     describedByIDs.length !== 0 ? { 'aria-describedby': describedByIDs.join(' ') } : {};
-
   const getErrMessagePCore = () => {
     if (typeof PCore !== 'undefined' && errMessage) {
       return PCore.getLocaleUtils().getLocaleValue(
@@ -71,9 +65,7 @@ export default function FieldSet({
     }
     return errMessage;
   };
-
   const errMessageToDisplay = getErrMessagePCore();
-
   return (
     <div className={formGroupDivClasses} {...testProps}>
       <fieldset className='govuk-fieldset' {...ariaDescBy} {...fieldsetElementProps}>
@@ -93,10 +85,10 @@ export default function FieldSet({
             <HintTextComponent htmlString={hintText} />
           </div>
         )}
-        {(errMessage || errorText) && (
+        {errMessage && (
           <p id={errorID} className='govuk-error-message'>
             <span className='govuk-visually-hidden'>{t('ERROR')}:</span>
-            {errMessageToDisplay || errorText}
+            {!errorID.includes('undefined') ? errMessageToDisplay : null}
           </p>
         )}
         {children}
@@ -112,5 +104,6 @@ FieldSet.propTypes = {
   errorText: PropTypes.string,
   children: PropTypes.node,
   fieldsetElementProps: PropTypes.object,
-  instructionText: PropTypes.string
+  instructionText: PropTypes.string,
+  isDateField: PropTypes.bool
 };

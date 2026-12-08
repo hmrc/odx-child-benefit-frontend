@@ -1,0 +1,26 @@
+.scrollable-table-region {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+
+.scrollable-table-region:focus-within::after{
+  content: '';
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+
+  box-shadow:
+    0 0 0 4px var(--govuk-focus-colour, #ffdd00),
+    0 0 0 8px var(--govuk-focus-text-colour, #0b0c0c);
+}
+
+.scrollable-table-region__content {
+  overflow-x: auto;
+  padding: 0;
+}
+
+.scrollable-table-region__content:focus-visible {
+  outline: none;
+  padding: 8px;
+}

@@ -1,8 +1,8 @@
 import { withKnobs } from '@storybook/addon-knobs';
 
-import HmrcOdxGdsTaskList from './index.jsx';
+import HmrcOdxGdsTaskList from './index';
 
-import { configProps, operatorDetails } from './mock.stories';
+import { configProps, operatorDetails } from './mock';
 
 export default {
   title: 'HmrcOdxGdsTaskList',
@@ -13,14 +13,6 @@ export default {
 if (!window.PCore) {
   window.PCore = {};
 }
-
-window.PCore.getLocaleUtils = () => {
-  return {
-    getLocaleValue: value => {
-      return value;
-    }
-  };
-};
 
 window.PCore.getUserApi = () => {
   return {

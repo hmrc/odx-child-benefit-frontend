@@ -1,16 +1,58 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import 'dayjs/locale/cy';
 import dayjs from 'dayjs';
 import PaymentHistoryListData from '../../../interfaces/PaymentHistoryListData';
+import { Table, Heading } from 'hmrc-gds-react-components';
+import ScrollableTableRegion from '../../../helpers/ScrollableTableRegion';
 
 interface PaymentHistoryTableProps {
   paymentList: PaymentHistoryListData[];
 }
 
 const PaymentHistoryTable: React.FC<PaymentHistoryTableProps> = ({ paymentList }) => {
-  const { t } = useTranslation();
-  const lang = sessionStorage.getItem('rsdk_locale')?.substring(0, 2) || 'en';
-  dayjs.locale(lang);
+  const { t, i18n } = useTranslation();
+
+  useEffect(() => {
+    const langCode = i18n?.language?.toLowerCase()?.startsWith('cy') ? 'cy' : 'en';
+    dayjs.locale(langCode);
+  }, [i18n?.language]);
+
+  const langSubscribedRef = useRef(false);
+
+  useEffect(() => {
+    const doSubscribe = () => {
+      if (langSubscribedRef.current) return;
+      if (typeof PCore !== 'undefined' && PCore.getPubSubUtils) {
+        PCore.getPubSubUtils().subscribe(
+          'languageToggleTriggered',
+          ({ language }) => {
+            dayjs.locale(language === 'cy' ? 'cy' : 'en');
+          },
+          'ProofOfEntitlement'
+        );
+        langSubscribedRef.current = true;
+      }
+    };
+
+    doSubscribe();
+
+    const onSdkReady = () => {
+      doSubscribe();
+      document.removeEventListener('SdkConstellationReady', onSdkReady);
+    };
+
+    if (!langSubscribedRef.current) {
+      document.addEventListener('SdkConstellationReady', onSdkReady);
+    }
+
+    return () => {
+      if (langSubscribedRef.current && typeof PCore !== 'undefined' && PCore.getPubSubUtils) {
+        PCore.getPubSubUtils().unsubscribe('languageToggleTriggered', 'ProofOfEntitlement');
+      }
+      document.removeEventListener('SdkConstellationReady', onSdkReady);
+    };
+  }, []);
 
   function formatPaymentDate(date: string): string {
     return dayjs(date).format('D MMMM YYYY');
@@ -21,34 +63,32 @@ const PaymentHistoryTable: React.FC<PaymentHistoryTableProps> = ({ paymentList }
   }
 
   return (
-    <>
-      <h2 className='govuk-heading-m'>{t('PAYMENT_HISTORY_RECENT_PAYMENTS')}</h2>
-      <table className='govuk-table' data-test-id='payment-history-table'>
-        <caption className='govuk-table__caption govuk-table__caption--s table-subheading'>
-          {t('PAYMENT_HISTORY_MOST_RECENT_PAYMENTS')}
-        </caption>
-        <thead className='govuk-table__head'>
-          <tr className='govuk-table__row'>
-            <th scope='col' className='govuk-table__header'>
-              {t('DATE')}
-            </th>
-            <th scope='col' className='govuk-table__header'>
-              {t('POE_LABEL_AMOUNT')}
-            </th>
-          </tr>
-        </thead>
-        <tbody className='govuk-table__body'>
-          {paymentList.slice(0, 5).map(paymentData => (
-            <tr className='govuk-table_row' key={paymentData.ExpectedCreditingDate}>
-              <th scope='row' className='govuk-table__header'>
-                {formatPaymentDate(paymentData.ExpectedCreditingDate)}
-              </th>
-              <td className='govuk-table__cell'>{formatPaymentAmount(paymentData.Amount)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </>
+    <div data-test-id='payment-history-table'>
+      <Heading className="govuk-heading-m" headingLevel={2}>{t('PAYMENT_HISTORY_RECENT_PAYMENTS')}</Heading>
+      <ScrollableTableRegion>
+      <Table
+        caption={t('PAYMENT_HISTORY_MOST_RECENT_PAYMENTS')}
+        captionClasses='govuk-table__caption--s'
+        columns={[
+          {
+            headText: t('DATE')
+          },
+          {
+            headText: t('POE_LABEL_AMOUNT')
+          }
+        ]}
+        rows={paymentList.slice(0, 5).map(paymentData => [
+          {
+            content: formatPaymentDate(paymentData.ExpectedCreditingDate),
+            isHeader: true
+          },
+          {
+            content: formatPaymentAmount(paymentData.Amount)
+          }
+        ])}
+      />
+      </ScrollableTableRegion>
+    </div>
   );
 };
 

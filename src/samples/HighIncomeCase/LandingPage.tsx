@@ -1,16 +1,23 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import MainWrapper from '../../components/BaseComponents/MainWrapper';
 import Button from '../../components/BaseComponents/Button/Button';
-import WarningText from './reuseables/WarningText/WarningText';
+import setPageTitle from '../../components/helpers/setPageTitleHelpers';
+import { WarningText, Heading } from 'hmrc-gds-react-components';
 
 export default function LandingPage({ onProceedHandler }) {
   const { t } = useTranslation();
 
+  const landingPageHeading = t('HICBC_LANDINGPAGE_HEADING');
+
+  useEffect(() => {
+    setPageTitle();
+  }, [landingPageHeading]);
+
   return (
     <MainWrapper>
-      <h1 className='govuk-heading-l'>{t('HICBC_LANDINGPAGE_HEADING')}</h1>
-      <WarningText className='govuk-body'>
+      <Heading className="govuk-heading-l" headingLevel={1}>{landingPageHeading}</Heading>
+      <WarningText iconFallbackText={t('WARNING')}>
         {t('HICBC_LANDINGPAGE_WARNING_CAN_ONLY_BE_COMPLETED_BY_CLAIMANT')}
       </WarningText>
       <p className='govuk-body'> {t('HICBC_LANDINGPAGE_P1')}</p>

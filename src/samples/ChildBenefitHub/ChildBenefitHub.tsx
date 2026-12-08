@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { loginIfNecessary, sdkIsLoggedIn } from '@pega/auth/lib/sdk-auth-manager';
-import AppHeader from '../../components/AppComponents/AppHeader';
-import AppFooter from '../../components/AppComponents/AppFooter';
+import PageLayout from '../../components/AppComponents/PageLayout';
 import { useTranslation } from 'react-i18next';
 import { registerServiceName } from '../../components/helpers/setPageTitleHelpers';
 import useHMRCExternalLinks from '../../components/helpers/hooks/HMRCExternalLinks';
@@ -12,15 +11,16 @@ import MainWrapper from '../../components/BaseComponents/MainWrapper';
 // import { Link } from 'react-router-dom';
 import TimeoutPopup from '../../components/AppComponents/TimeoutPopup';
 import { initTimeout } from '../../components/AppComponents/TimeoutPopup/timeOutUtils';
-import LanguageToggle from '../../components/AppComponents/LanguageToggle';
+import { Heading } from 'hmrc-gds-react-components';
+import { withPageTracking } from 'hmrc-odx-features-and-functions';
 
-export default function ChildBenefitHub() {
+function ChildBenefitHub() {
   const navigate = useNavigate();
   const [showTimeoutModal, setShowTimeoutModal] = useState(false);
   const { t } = useTranslation();
-  const { referrerURL, hmrcURL } = useHMRCExternalLinks();
+  const { referrerURL } = useHMRCExternalLinks();
 
-  registerServiceName(t('CHB_HOMEPAGE_HEADING'));
+  registerServiceName('CHB_HOMEPAGE_HEADING');
   const onRedirectDone = () => {
     navigate('/home');
     // appName and mainRedirect params have to be same as earlier invocation
@@ -38,32 +38,26 @@ export default function ChildBenefitHub() {
   }, []);
 
   const handleSignout = () => {
-    triggerLogout();
+    triggerLogout(false);
   };
 
   return sdkIsLoggedIn() ? (
     <>
-      <AppHeader
-        betafeedbackurl={`${hmrcURL}contact/beta-feedback?service=463&referrerUrl=${window.location}`}
-        appname={t('CHB_HOMEPAGE_HEADING')}
-        handleSignout={handleSignout}
-      />
-      <TimeoutPopup
-        show={showTimeoutModal}
-        staySignedinHandler={() => {
-          setShowTimeoutModal(false);
-          initTimeout(setShowTimeoutModal, false, true, false);
-          // Using operator details call as 'app agnostic' session keep-alive
-          PCore.getUserApi().getOperatorDetails(PCore.getEnvironmentInfo().getOperatorIdentifier());
-        }}
-        signoutHandler={triggerLogout}
-        isAuthorised
-      />
-      <div className='govuk-width-container'>
-        <LanguageToggle />
+      <PageLayout appname={t('CHB_HOMEPAGE_HEADING')} handleSignout={handleSignout} >
+        <TimeoutPopup
+          show={showTimeoutModal}
+          staySignedinHandler={() => {
+            setShowTimeoutModal(false);
+            initTimeout(setShowTimeoutModal, false, true, false);
+            // Using operator details call as 'app agnostic' session keep-alive
+            PCore.getUserApi().getOperatorDetails(PCore.getEnvironmentInfo().getOperatorIdentifier());
+          }}
+          signoutHandler={handleSignout}
+          isAuthorised
+        />
         <MainWrapper>
-          <h1 className='govuk-heading-xl'>{t('CHB_HOMEPAGE_HEADING')}</h1>
-          <h2 className='govuk-heading-m'>{t('CHB_HOMEPAGE_MAKING_CLAIM_SUBHEADING')}</h2>
+          <Heading className="govuk-heading-xl" headingLevel={1}>{t('CHB_HOMEPAGE_HEADING')}</Heading>
+          <Heading className="govuk-heading-m" headingLevel={2}>{t('CHB_HOMEPAGE_MAKING_CLAIM_SUBHEADING')}</Heading>
           <p>
             <a className='govuk-link' href='https://www.gov.uk/child-benefit'>
               {t('CHB_HOMEPAGE_CHECK_IF_CAN_CLAIM_LINK')}
@@ -74,7 +68,7 @@ export default function ChildBenefitHub() {
               {t('CHB_HOMEPAGE_MAKE_A_CLAIM_LINK')}
             </a>
           </p>
-          <h2 className='govuk-heading-m'>{t('CHB_HOMEPAGE_MANAGE_CLAIM_SUBHEADING')}</h2>
+          <Heading className="govuk-heading-m" headingLevel={2}>{t('CHB_HOMEPAGE_MANAGE_CLAIM_SUBHEADING')}</Heading>
           <p>
             <a className='govuk-link' href='https://www.gov.uk/report-changes-child-benefit'>
               {t('CHB_HOMEPAGE_REPORT_CHANGES_LINK')}
@@ -126,12 +120,11 @@ export default function ChildBenefitHub() {
           </p>
           <p className='govuk-body govuk-!-margin-bottom-9'></p>
         </MainWrapper>
-      </div>
-
-      <AppFooter />
+      </PageLayout>
     </>
   ) : (
-    // eslint-disable-next-line react/jsx-no-useless-fragment
     <></>
   );
 }
+
+export default withPageTracking(ChildBenefitHub);

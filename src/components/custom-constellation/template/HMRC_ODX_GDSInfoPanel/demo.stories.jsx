@@ -2,7 +2,7 @@ import { withKnobs } from '@storybook/addon-knobs';
 
 import HmrcOdxGdsInfoPanel from './index.jsx';
 
-import operatorDetails, { pyReviewRaw } from './mock.stories';
+import operatorDetails, { pyReviewRaw } from './mock';
 
 export default {
   title: 'HmrcOdxGdsInfoPanel',
@@ -24,14 +24,6 @@ export const BaseYourOrgRequiredDxilDetailsRegion = () => {
         return new Promise(resolve => {
           resolve(operatorDetails);
         });
-      }
-    };
-  };
-
-  window.PCore.getEnvironmentInfo = () => {
-    return {
-      getUseLocale: () => {
-        return 'en-US';
       }
     };
   };

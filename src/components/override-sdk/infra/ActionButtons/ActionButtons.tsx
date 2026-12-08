@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import Button from '../../../BaseComponents/Button/Button';
 import { useTranslation } from 'react-i18next';
-import { isCHBJourney, isEduStartJourney } from '../../../helpers/utils';
+import { isCHBJourney, isEdStartUnauthCase, isEduStartJourney } from '../../../helpers/utils';
 
 export default function ActionButtons(props) {
   const { arMainButtons, arSecondaryButtons, onButtonPress, isUnAuth, isHICBC, getPConnect } =
@@ -69,7 +69,6 @@ export default function ActionButtons(props) {
         await thePConn.getActionsApi().navigateToStep(stepID, context);
       }
     } catch (err) {
-      // eslint-disable-next-line no-console
       console.error('Error fetching data:', err);
     } finally {
       setIsDisabled(false);
@@ -102,6 +101,7 @@ export default function ActionButtons(props) {
             <Button
               variant='primary'
               onClick={e => {
+                e.preventDefault();
                 e.target.blur();
                 if (isInterruptionPage) {
                   navigateToCYA(e, 'D_GetStepIdByApplicationAndAction', 'CheckYourAnswers');
@@ -112,13 +112,38 @@ export default function ActionButtons(props) {
                 }
               }}
               key={mButton.actionID}
-              attributes={{ type: 'button' }}
+              attributes={{ type: 'submit' }}
             >
               {renderButtonName(mButton.name)}
             </Button>
           ) : null
         )}
-        {isDeclarationPage && isCHBJourney() && (
+        {/* this changes is just for ed start journey then its temporary fix that we are doing and later while integrating Action button common component this will be removed.
+        */}
+        {!isUnAuth &&
+          arSecondaryButtons.map(sButton => {
+            const isSaveAndComeBackLater =
+              isEduStartJourney() &&
+              sButton.name?.toLowerCase() === 'save and come back later';
+            if (!(isSaveAndComeBackLater && !isDeclarationPage)) {
+              return null;
+            }
+            return (
+              <Button
+                variant='secondary'
+                key={sButton.actionID}
+                attributes={{ type: 'button' }}
+                onClick={e => {
+                  e.preventDefault();
+                  e.target.blur();
+                  _onButtonPress(sButton.jsAction, 'secondary');
+                }}
+              >
+                {localizedVal(sButton.name, localeCategory)}
+              </Button>
+            );
+          })}
+        {isDeclarationPage && isCHBJourney() && !isEdStartUnauthCase() && (
           <Button
             variant='secondary'
             disabled={isDisabled}
@@ -128,7 +153,7 @@ export default function ActionButtons(props) {
               navigateToTaskList(e);
             }}
           >
-            {t('RETURN_TO_CHANGE_CLAIM')}
+            {t('RETURN_TO_CHANGE_ANSWERS')}
           </Button>
         )}
         {isDeclarationPage && isEduStartJourney() && (
@@ -144,23 +169,54 @@ export default function ActionButtons(props) {
       </div>
 
       {!isUnAuth &&
-        arSecondaryButtons.map(sButton =>
-          sButton.actionID !== 'back' &&
-          sButton.name !== 'Hidden' &&
-          sButton.name.indexOf('Save') !== -1 ? (
+        arSecondaryButtons.map(sButton => {
+          if (sButton.actionID === 'back' || sButton.name === 'Hidden') {
+            return null;
+          }
+
+          const isSaveAndComeBackLater =
+            isEduStartJourney() &&
+            sButton.name?.toLowerCase() === 'save and come back later';
+          {/* this changes is just for ed start journey then its temporary fix that we are doing and later while integrating Action button common component this will be removed.
+        */}
+          if (isSaveAndComeBackLater) {
+            if (!isDeclarationPage) {
+              return null;
+            }
+
+            return (
+              <Button
+                variant='link'
+                key={sButton.actionID}
+                onClick={e => {
+                  e.preventDefault();
+                  e.target.blur();
+                  _onButtonPress(sButton.jsAction, 'secondary');
+                }}
+              >
+                {localizedVal(sButton.name, localeCategory)}
+              </Button>
+            );
+          }
+
+          if (sButton.name?.toLowerCase().indexOf('save') === -1) {
+            return null;
+          }
+
+          return (
             <Button
               variant='link'
+              key={sButton.actionID}
               onClick={e => {
                 e.preventDefault();
                 e.target.blur();
                 _onButtonPress(sButton.jsAction, 'secondary');
               }}
-              key={sButton.actionID}
             >
               {localizedVal(sButton.name, localeCategory)}
             </Button>
-          ) : null
-        )}
+          );
+        })}
     </>
   );
 }

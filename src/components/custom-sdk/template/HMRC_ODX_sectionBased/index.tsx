@@ -62,7 +62,6 @@ export default function HmrcOdxSectionBased(props: PropsWithChildren<HmrcOdxSect
         {instructions && (
           <div className='psdk-default-form-instruction-text'>
             {/* server performs sanitization method for instructions html content */}
-            {/* eslint-disable react/no-danger */}
             <div
               key='instructions'
               id='instruction-text'

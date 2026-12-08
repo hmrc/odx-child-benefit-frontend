@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import HmrcOdxComplexQuestionExplanation from './index.tsx';
-import { configProps, fieldMetadata } from './mock.stories';
+import { configProps, fieldMetadata } from './mock';
 import { withKnobs } from '@storybook/addon-knobs';
 
 export default {
@@ -10,6 +10,18 @@ export default {
 };
 
 export const BaseHmrcOdxComplexQuestionExplanation = () => {
+  if (!window.PCore) {
+    window.PCore = {};
+  }
+
+  window.PCore.getStoreValue = () => {
+    return {
+      dispatch: value => {
+        return value?.payload || {};
+      }
+    };
+  };
+
   const [value, setValue] = useState(configProps.value);
 
   const props = {

@@ -180,6 +180,19 @@ export const BaseHmrcOdxSectionBased: Story = args => {
                         },
                         getPConnect: () => {
                           return {
+                            getActionsApi: () => {
+                              return {
+                                updateFieldValue: () => {
+                                  /* nothing */
+                                },
+                                triggerFieldChange: () => {
+                                  /* nothing */
+                                }
+                              };
+                            },
+                            getStateProps: () => {
+                              return { value: '.lastname' };
+                            },
                             getComputedVisibility: () => {
                               return true;
                             }
@@ -261,6 +274,19 @@ export const BaseHmrcOdxSectionBased: Story = args => {
                         },
                         getPConnect: () => {
                           return {
+                            getActionsApi: () => {
+                              return {
+                                updateFieldValue: () => {
+                                  /* nothing */
+                                },
+                                triggerFieldChange: () => {
+                                  /* nothing */
+                                }
+                              };
+                            },
+                            getStateProps: () => {
+                              return { value: '.lastname' };
+                            },
                             getComputedVisibility: () => {
                               return true;
                             }
